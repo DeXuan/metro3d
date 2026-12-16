@@ -2419,7 +2419,8 @@ $('dt-close').addEventListener('click', () => {
 let nationMode = false, nationGroup = null, nationCityHits = [], nationCam = { cx: 300, cz: -150, h: 2350 };
 let nationBuckets = [], nationCityFirst = [], nationYear = 2026, nationPlayTimer = 0;
 let nationLabels = [];   // v2.3.0：星图城市标签（按相机距离做屏幕空间补偿）
-let __savedFog = null;   // v2.3.0：进入星图前保存的雾效对象
+let __savedFog = null;   // v2.3.0：进入星图前保存的雾
+let __savedBg = null;    // v2.4.3：进入星图前保存的天空背景效对象
 let nationGlows = [];    // v2.4.0：光晕 sprite（主题切换时按主题重涂）
 let nationRealStats = [], nationCityReal = [];
 
@@ -2659,6 +2660,8 @@ function enterNation(){
   // 实测对比度仅 1.29:1（几乎不可见）→ 星图内临时关闭雾，退出时恢复
   __savedFog = scene.fog;
   scene.fog = null;
+  __savedBg = scene.background;
+  scene.background = null;          // 星图：平色底，突出城市光晕
   buildNationScene();
   const tgt = new THREE.Vector3(nationCam.cx, 0, nationCam.cz);
   state.flyTo = { from: camera.position.clone(),
@@ -2698,6 +2701,7 @@ function enterNation(){
 
 function exitNation(rebuildCity = true){
   if (!nationMode) return;
+  scene.background = __savedBg || skyTextureFor(__sceneTheme);
   nationMode = false;
   __setNationFlag(false);
   nationStopPlay();
@@ -2928,7 +2932,8 @@ function applySceneTheme(theme){
   const night = theme === 'night';
   renderer.setClearColor(P.clear);
   // 天空渐变（屏幕空间背景）+ 雾/光照按主题联动——浅色主题层次感来源
-  scene.background = skyTextureFor(theme);
+  // 星图模式保持平色底（光晕为主体）；城市模式用天空渐变
+  scene.background = window.__nationMode ? null : skyTextureFor(theme);
   if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = P.fogD; }
   if (ambLight){ ambLight.color.set(P.amb); ambLight.intensity = P.ambI; }
   if (dirLight){ dirLight.color.set(P.dir); dirLight.intensity = P.dirI; }
