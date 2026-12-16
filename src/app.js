@@ -20,6 +20,10 @@ window.__diag = () => ({
   nation: (() => { try { return nationMode; } catch(_) { return false; } })(),
   nationYear: (() => { try { return nationYear; } catch(_) { return null; } })(),
   errors: (typeof __errbuf !== 'undefined') ? __errbuf.slice() : [],       // 近期错误环形缓冲（v2.2.0）
+  // v2.4.3：场景主题参数（用于视觉回归/排障确认主题是否真正生效）
+  sceneTheme: (() => { try { return __sceneTheme; } catch(_) { return null; } })(),
+  scenePal: (() => { try { const P = SCENE_THEME[__sceneTheme]; return { tubeMix: P.tubeMix, gridOp: P.gridOp, fogD: P.fogD, ring: P.ring }; } catch(_) { return null; } })(),
+  world: (() => { try { return world ? { lines: world.lines.length, size: Math.round(world.size), cam: [camera.position.x, camera.position.y, camera.position.z].map(v => Math.round(v)) } : null; } catch(_) { return null; } })(),
 });
 
 /* =====================================================================
@@ -150,7 +154,8 @@ controls.maxPolarAngle = Math.PI * 0.52;
 controls.autoRotate = !__reduceMotion;
 controls.autoRotateSpeed = -0.35;
 
-scene.add(new THREE.AmbientLight(0x88aacc, 1.0));
+const ambLight = new THREE.AmbientLight(0x88aacc, 1.0);
+scene.add(ambLight);
 const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
 dirLight.position.set(120, 260, 160);
 scene.add(dirLight);
@@ -293,6 +298,8 @@ function buildRiver(origin, city){
       const flowN = Math.min(24, Math.max(3, Math.round(pts.length / 3)));
       const flowMat = new THREE.MeshBasicMaterial({ color: cfg.centerColor || 0x8fd8ff,
         transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+      flowMat.userData.themeRole = 'riverFlow';
+      flowMat.userData.baseColor = new THREE.Color(cfg.centerColor || 0x8fd8ff);
       for (let k = 0; k < flowN; k++){
         const flow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), flowMat.clone());
         flow.rotation.x = -Math.PI / 2;
@@ -389,8 +396,13 @@ function buildBuildings(origin, lines){
   mat.userData.themeRole = 'buildings';
   const mesh = new THREE.InstancedMesh(geo, mat, items.length);
   const M = new THREE.Matrix4();
+  const bTone = new THREE.Color();
   items.forEach(([lng,lat,hM,fM],i) => {
     const p = project(lng,lat,origin);
+    // 逐实例微差：高一点的楼略亮（受光更多），并叠一点确定性抖动
+    const k = 0.90 + Math.min(hM, 70) / 70 * 0.10 + ((i * 37) % 7) * 0.004;
+    bTone.setRGB(k, k, k);
+    mesh.setColorAt(i, bTone);
     M.makeScale(fM*H_SCALE, hM*H_SCALE*3.2, fM*H_SCALE);
     M.setPosition(p.x, 0, p.z);
     mesh.setMatrixAt(i, M);
@@ -642,6 +654,7 @@ function buildBridgeWorld(city, doFit = true){
   // 地面网格（全国尺度参考）
   const grid = new THREE.GridHelper(size + 200, 80, 0x1d3a5c, 0x112640);
   grid.material.transparent = true; grid.material.opacity = .35;
+  grid.material.userData.themeRole = 'grid';
   grid.position.set(cx, -0.5, cz);
   grouped.add(grid);
 
@@ -1004,6 +1017,7 @@ function buildWorld(doFit = true){
 
     const grid = new THREE.GridHelper(Math.max(sx,sz)+160, 96, 0x1d3a5c, 0x112640);
     grid.material.transparent = true; grid.material.opacity = .5;
+    grid.material.userData.themeRole = 'grid';
     grid.position.set(cx, 0.02, cz);
     grouped.add(grid);
 
@@ -1188,33 +1202,43 @@ function makeLineGroup(line, li, origin, nameCenters){
       colors[v*3]=c.r; colors[v*3+1]=c.g; colors[v*3+2]=c.b;
     }
     tubeGeo.setAttribute('color', new THREE.BufferAttribute(colors,3));
-    group.add(new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness:.35, metalness:.15, emissive:0x223344, emissiveIntensity:.6 })));
+    const tubeMatVC = new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness:.35, metalness:.15, emissive:0x223344, emissiveIntensity:.6 });
+    tubeMatVC.userData.themeRole = 'lineTubeVC';
+    group.add(new THREE.Mesh(tubeGeo, tubeMatVC));
   } else {
     const col = new THREE.Color(line.color);
-    group.add(new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({
-      color: col, roughness:.35, metalness:.15, emissive: col.clone().multiplyScalar(.38) })));
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color: col, roughness:.35, metalness:.15, emissive: col.clone().multiplyScalar(.38) });
+    tubeMat.userData.themeRole = 'lineTube';
+    tubeMat.userData.baseColor = col.clone();
+    tubeMat.userData.baseEm = tubeMat.emissive.clone();
+    group.add(new THREE.Mesh(tubeGeo, tubeMat));
   }
 
   // 地面投影参考线
   const flat = pts.map(p => new THREE.Vector3(p.x, 0.25, p.z));
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(flat,!!line.loop,'centripetal'), Math.max(200, sts.length*8), 0.3, 6, false),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(line.color), transparent: true, opacity: .25 })));
+  const shadowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(line.color), transparent: true, opacity: .25 });
+  shadowMat.userData.themeRole = 'lineShadow';
+  shadowMat.userData.baseColor = new THREE.Color(line.color);
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(flat,!!line.loop,'centripetal'), Math.max(200, sts.length*8), 0.3, 6, false), shadowMat));
 
   // 站点：球体(instanced) + 垂线 + 地面环(instanced) + 换乘环(instanced) + 标签
   const sphereGeo = new THREE.SphereGeometry(1.75, 14, 10);
   const ringGeo = new THREE.RingGeometry(1.75, 2.5, 20); ringGeo.rotateX(-Math.PI/2);
   const torusGeo = new THREE.TorusGeometry(3.1, .36, 6, 20); torusGeo.rotateX(Math.PI/2);
 
-  const markerMesh = new THREE.InstancedMesh(sphereGeo,
-    new THREE.MeshStandardMaterial({ roughness: .3, metalness: .05 }), sts.length);
-  const ringMesh = new THREE.InstancedMesh(ringGeo,
-    new THREE.MeshBasicMaterial({ transparent:true, opacity:.7, side:THREE.DoubleSide, depthWrite:false }),
-    sts.length);
+  const markerMat = new THREE.MeshStandardMaterial({ roughness: .3, metalness: .05 });
+  markerMat.userData.themeRole = 'marker';
+  const markerMesh = new THREE.InstancedMesh(sphereGeo, markerMat, sts.length);
+  const ringMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:.7, side:THREE.DoubleSide, depthWrite:false });
+  ringMat.userData.themeRole = 'markerRing';
+  const ringMesh = new THREE.InstancedMesh(ringGeo, ringMat, sts.length);
   const transferIdx = sts.map((a, i) => (a.st.transfer && a.st.transfer.length) ? i : -1).filter(i => i >= 0);
+  const transferMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 });
+  transferMat.userData.themeRole = 'transferRing';
   const transferMesh = transferIdx.length
-    ? new THREE.InstancedMesh(torusGeo,
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 }), transferIdx.length)
+    ? new THREE.InstancedMesh(torusGeo, transferMat, transferIdx.length)
     : null;
 
   const dropPos = [];
@@ -2107,11 +2131,23 @@ function buildCityRailways(city, origin, container){
 /* ---------------- 场景主题（浅色/深色调色板，随 UI 主题联动） ---------------- */
 const SCENE_THEME = {
   dark:  { clear: 0x060c16, ground: 0x0d1c30, rail: 0xdfe6ee, railEm: 0x8a97a8,
-           buildings: 0x243f5e, buildingsEm: 0x0d1e36, hsrTrain: 0xf4f6f8 },
-  light: { clear: 0xdfe8f0, ground: 0xcdd8e4, rail: 0x3d5266, railEm: 0x22303e,
-           buildings: 0x9db2c8, buildingsEm: 0x1a2a3a, hsrTrain: 0x33445a },
+           buildings: 0x243f5e, buildingsEm: 0x0d1e36, buildingsEmI: .8, hsrTrain: 0xf4f6f8,
+           fog: 0x081020, fogD: .00055, gridOp: .45, ring: 0xffffff, tubeMix: 1,
+           tubeEmI: 1, markerEmI: .9, shadowOp: .25, flowOp: .32,
+           amb: 0x88aacc, ambI: 1.0, dir: 0xffffff, dirI: 1.4,
+           sky: ['#0c1729', '#04070d'] },
+  light: { clear: 0xf4f8fb, ground: 0xeef3f8, rail: 0x3d5266, railEm: 0x22303e,
+           buildings: 0xa9bccd, buildingsEm: 0x000000, buildingsEmI: 0, hsrTrain: 0x33445a,
+           fog: 0xe9f0f6, fogD: .00032, gridOp: .30, ring: 0x22303e, tubeMix: .52,
+           tubeEmI: .12, markerEmI: .20, shadowOp: .34, flowOp: .24,
+           amb: 0xffffff, ambI: 1.0, dir: 0xfff0dc, dirI: .95,
+           sky: ['#f2f7fb', '#c6d6e5'] },
   night: { clear: 0x020510, ground: 0x060d18, rail: 0xc8d4e0, railEm: 0x9fb2c8,
-           buildings: 0xffffff, buildingsEm: 0xffffff, hsrTrain: 0xffe08a },
+           buildings: 0xffffff, buildingsEm: 0xffffff, buildingsEmI: 1.15, hsrTrain: 0xffe08a,
+           fog: 0x020510, fogD: .00060, gridOp: .30, ring: 0xffd98a, tubeMix: 1,
+           tubeEmI: 1.15, markerEmI: 1, shadowOp: .22, flowOp: .34,
+           amb: 0x4e5f7e, ambI: .85, dir: 0xffffff, dirI: 1.0,
+           sky: ['#08112a', '#01030a'] },
 };
 let __sceneTheme = 'dark';
 function applyLayers(){
@@ -2837,6 +2873,44 @@ $('lp-close').addEventListener('click', () => {
     applyLayers();
   });
 });
+const __skyCache = {};
+function skyTextureFor(theme){
+  if (__skyCache[theme]) return __skyCache[theme];
+  const P = SCENE_THEME[theme] || SCENE_THEME.dark;
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
+  const g = cv.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, P.sky[0]); grd.addColorStop(1, P.sky[1]);
+  g.fillStyle = grd; g.fillRect(0, 0, 4, 256);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  __skyCache[theme] = tex;
+  return tex;
+}
+let __groundVig = null;
+function groundVignette(){
+  if (__groundVig) return __groundVig;
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  const grd = g.createRadialGradient(S/2, S/2, S*0.10, S/2, S/2, S*0.68);
+  grd.addColorStop(0, 'rgba(255,255,255,1)');
+  grd.addColorStop(0.66, 'rgba(247,250,253,1)');
+  grd.addColorStop(1, 'rgba(203,216,230,1)');
+  g.fillStyle = grd; g.fillRect(0, 0, S, S);
+  // 细纸纹：低幅随机噪点（打破大面积平色，给浅色主题"纸面"质感）
+  const img = g.getImageData(0, 0, S, S), d = img.data;
+  for (let i = 0; i < d.length; i += 4){
+    const n = (Math.random() - 0.5) * 9;
+    d[i] += n; d[i+1] += n; d[i+2] += n;
+  }
+  g.putImageData(img, 0, 0);
+  __groundVig = new THREE.CanvasTexture(cv);
+  __groundVig.colorSpace = THREE.SRGBColorSpace;
+  __groundVig.wrapS = __groundVig.wrapT = THREE.RepeatWrapping;
+  __groundVig.repeat.set(2, 2);
+  return __groundVig;
+}
+
 function applySceneTheme(theme){
   __sceneTheme = theme;
   // v2.4.0 P1-6 补：若已在星图中切换主题，已生成的光晕不会随 nationGlowSprite 重建
@@ -2851,12 +2925,24 @@ function applySceneTheme(theme){
     });
   }
   const P = SCENE_THEME[theme] || SCENE_THEME.dark;
-  renderer.setClearColor(P.clear);
   const night = theme === 'night';
+  renderer.setClearColor(P.clear);
+  // 天空渐变（屏幕空间背景）+ 雾/光照按主题联动——浅色主题层次感来源
+  scene.background = skyTextureFor(theme);
+  if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = P.fogD; }
+  if (ambLight){ ambLight.color.set(P.amb); ambLight.intensity = P.ambI; }
+  if (dirLight){ dirLight.color.set(P.dir); dirLight.intensity = P.dirI; }
   if (ensureStars()) starField.visible = night;
   scene.traverse(o => {
-    const role = o.material && o.material.userData && o.material.userData.themeRole;
-    if (role === 'ground') o.material.color.set(P.ground);
+    const md = o.material && o.material.userData;
+    const role = md && md.themeRole;
+    if (!role) return;
+    if (role === 'ground'){
+      o.material.color.set(P.ground);
+      const vig = theme === 'light' ? groundVignette() : null;
+      if (o.material.map !== vig){ o.material.map = vig; o.material.needsUpdate = true; }
+    }
+    else if (role === 'grid') o.material.opacity = P.gridOp;
     else if (role === 'rail'){ o.material.color.set(P.rail); if (o.material.emissive) o.material.emissive.set(P.railEm); }
     else if (role === 'buildings'){
       o.material.color.set(P.buildings);
@@ -2864,13 +2950,38 @@ function applySceneTheme(theme){
       if (night){
         o.material.map = makeWindowTexture();
         o.material.emissiveMap = makeWindowTexture();
-        o.material.emissiveIntensity = 1.15;
+        o.material.emissiveIntensity = P.buildingsEmI;
       } else {
         o.material.map = null;
         o.material.emissiveMap = null;
-        o.material.emissiveIntensity = 0.8;
+        o.material.emissiveIntensity = P.buildingsEmI;
       }
       o.material.needsUpdate = true;
+    }
+    else if (role === 'lineTube'){
+      // 浅色：官方色整体压暗（保留色相/饱和度）→ 在浅底上"跳出来"
+      o.material.color.copy(md.baseColor).multiplyScalar(P.tubeMix);
+      if (md.baseEm) o.material.emissive.copy(md.baseEm).multiplyScalar(P.tubeMix);
+      o.material.emissiveIntensity = P.tubeEmI;
+    }
+    else if (role === 'lineTubeVC'){
+      // 深度着色分支：材质色乘在顶点色上，统一压暗
+      o.material.color.setRGB(P.tubeMix, P.tubeMix, P.tubeMix);
+      o.material.emissiveIntensity = P.tubeEmI;
+    }
+    else if (role === 'lineShadow'){
+      o.material.color.copy(md.baseColor).multiplyScalar(P.tubeMix);
+      o.material.opacity = P.shadowOp;
+    }
+    else if (role === 'marker'){
+      // 站点球：实例色 × 材质色 → 浅色压暗
+      o.material.color.setRGB(P.tubeMix, P.tubeMix, P.tubeMix);
+      o.material.emissiveIntensity = P.markerEmI;
+    }
+    else if (role === 'markerRing' || role === 'transferRing') o.material.color.set(P.ring);
+    else if (role === 'riverFlow'){
+      o.material.color.copy(md.baseColor).multiplyScalar(P.tubeMix);
+      o.material.opacity = P.flowOp;
     }
   });
   trains.forEach((t, i) => {
