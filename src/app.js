@@ -156,9 +156,16 @@ controls.autoRotateSpeed = -0.35;
 
 const ambLight = new THREE.AmbientLight(0x88aacc, 1.0);
 scene.add(ambLight);
+/* v2.5.0 光影分层：主光（暖向）+ 半球光（天/地反射）+ 反向补光（抬起暗面） */
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8899aa, .4);
+hemiLight.position.set(0, 400, 0);
+scene.add(hemiLight);
 const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
 dirLight.position.set(120, 260, 160);
 scene.add(dirLight);
+const fillLight = new THREE.DirectionalLight(0xdfe9f4, .2);
+fillLight.position.set(-160, 120, -120);
+scene.add(fillLight);
 
 /* ---------------- 运行时对象 ---------------- */
 let world = null;   // { allLines:[...线对象...], focusIdx, group(整个线网容器), bbox, center, size }
@@ -407,7 +414,6 @@ function buildBuildings(origin, lines){
     M.setPosition(p.x, 0, p.z);
     mesh.setMatrixAt(i, M);
   });
-  mesh.instanceMatrix.needsUpdate = true;
   return mesh;
 }
 
@@ -2134,20 +2140,23 @@ const SCENE_THEME = {
            buildings: 0x243f5e, buildingsEm: 0x0d1e36, buildingsEmI: .8, hsrTrain: 0xf4f6f8,
            fog: 0x081020, fogD: .00055, gridOp: .45, ring: 0xffffff, tubeMix: 1,
            tubeEmI: 1, markerEmI: .9, shadowOp: .25, flowOp: .32,
-           amb: 0x88aacc, ambI: 1.0, dir: 0xffffff, dirI: 1.4,
+           amb: 0x8fb0d8, ambI: .38, dir: 0xffffff, dirI: 1.15,
+           hemi: 0x9fb8dc, hemiG: 0x141c2a, hemiI: .35, fill: 0x5a7aa8, fillI: .16,
            sky: ['#0c1729', '#04070d'] },
   light: { clear: 0xf4f8fb, ground: 0xeef3f8, rail: 0x3d5266, railEm: 0x22303e,
            buildings: 0xa9bccd, buildingsEm: 0x000000, buildingsEmI: 0, hsrTrain: 0x33445a,
-           fog: 0xe9f0f6, fogD: .00032, gridOp: .30, ring: 0x22303e, tubeMix: .52,
+           fog: 0xe9f0f6, fogD: .00032, gridOp: .22, ring: 0x22303e, tubeMix: .52,
            tubeEmI: .12, markerEmI: .20, shadowOp: .34, flowOp: .24,
-           amb: 0xffffff, ambI: 1.0, dir: 0xfff0dc, dirI: .95,
+           amb: 0xffffff, ambI: .40, dir: 0xfff3e2, dirI: .90,
+           hemi: 0xffffff, hemiG: 0xd3dde8, hemiI: .38, fill: 0xdfe9f4, fillI: .13,
            sky: ['#f2f7fb', '#c6d6e5'] },
   night: { clear: 0x020510, ground: 0x060d18, rail: 0xc8d4e0, railEm: 0x9fb2c8,
            buildings: 0xffffff, buildingsEm: 0xffffff, buildingsEmI: 1.15, hsrTrain: 0xffe08a,
            fog: 0x020510, fogD: .00060, gridOp: .30, ring: 0xffd98a, tubeMix: 1,
            tubeEmI: 1.15, markerEmI: 1, shadowOp: .22, flowOp: .34,
-           amb: 0x4e5f7e, ambI: .85, dir: 0xffffff, dirI: 1.0,
-           sky: ['#08112a', '#01030a'] },
+           amb: 0x4e5f7e, ambI: .30, dir: 0xffffff, dirI: .90,
+           hemi: 0x6a7fa8, hemiG: 0x080c14, hemiI: .30, fill: 0x3a4a6a, fillI: .12,
+           sky: ['#08112a', '#03050c'] },
 };
 let __sceneTheme = 'dark';
 function applyLayers(){
@@ -2904,7 +2913,7 @@ function groundVignette(){
   // 细纸纹：低幅随机噪点（打破大面积平色，给浅色主题"纸面"质感）
   const img = g.getImageData(0, 0, S, S), d = img.data;
   for (let i = 0; i < d.length; i += 4){
-    const n = (Math.random() - 0.5) * 9;
+    const n = (Math.random() - 0.5) * 4;
     d[i] += n; d[i+1] += n; d[i+2] += n;
   }
   g.putImageData(img, 0, 0);
@@ -2936,7 +2945,9 @@ function applySceneTheme(theme){
   scene.background = window.__nationMode ? null : skyTextureFor(theme);
   if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = P.fogD; }
   if (ambLight){ ambLight.color.set(P.amb); ambLight.intensity = P.ambI; }
+  if (hemiLight){ hemiLight.color.set(P.hemi); hemiLight.groundColor.set(P.hemiG); hemiLight.intensity = P.hemiI; }
   if (dirLight){ dirLight.color.set(P.dir); dirLight.intensity = P.dirI; }
+  if (fillLight){ fillLight.color.set(P.fill); fillLight.intensity = P.fillI; }
   if (ensureStars()) starField.visible = night;
   scene.traverse(o => {
     const md = o.material && o.material.userData;
