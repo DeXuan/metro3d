@@ -4039,6 +4039,7 @@ const UI_TEXT = [
     btnCompare: '⚖ 对比', btnAnnotate: '📍 标注', btnThemeL: '🌙 深色', btnThemeD: '☀ 浅色',
     loading: '正在加载 3D 引擎与线路数据…',
     note: '车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap',
+    note2: '线路走向与深度以官方资料为准',
     themeLight: '浅色', themeDark: '深色' },
   { title: 'China Metro & Mega Bridges · 3D View',
     search: '🔍 Search stations / lines / bridges',
@@ -4048,6 +4049,7 @@ const UI_TEXT = [
     btnCompare: '⚖ Compare', btnAnnotate: '📍 Annotate', btnThemeL: '🌙 Dark', btnThemeD: '☀ Light',
     loading: 'Loading 3D engine & network data…',
     note: 'Depths are indicative values from public sources · Coordinates from OpenStreetMap',
+    note2: 'Line alignments and depths are indicative; refer to official sources',
     themeLight: 'Light', themeDark: 'Dark' },
 ];
 const LANG = (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 0 : 1;
@@ -4058,7 +4060,9 @@ function applyLang(){
   if (h1) h1.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = ' ' + T.title + ' '; });
   const sp = document.getElementById('st-search'); if (sp) sp.placeholder = T.search;
   const hi = document.getElementById('hint'); if (hi) hi.textContent = T.hint;
-  const no = document.getElementById('note'); if (no) no.textContent = T.note;
+  /* v2.5.1：只替换说明文字，保留版本徽章与数据快照（原 textContent 整块覆盖会抹掉两者） */
+  const nt = document.getElementById('note-text'); if (nt) nt.textContent = T.note;
+  const nt2 = document.getElementById('note-text2'); if (nt2) nt2.textContent = T.note2;
   const lm = document.getElementById('load-msg'); if (lm) lm.textContent = T.loading;
   const map = { 'btn-depth': T.btnDepth, 'btn-labels': T.btnLabels, 'btn-strata': T.btnStrata,
     'btn-reset': T.btnReset, 'btn-cruise': T.btnCruise, 'btn-trains': T.btnTrains,

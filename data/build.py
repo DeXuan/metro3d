@@ -148,9 +148,9 @@ def sync_ota():
     size_kb = len(h.encode('utf-8')) // 1024
     data = {'version': ver, 'released': released, 'hash': md5,
             'pagesUrl': 'https://dexuan.github.io/metro3d/', 'sizeKb': size_kb}
-    io.open(os.path.join(ROOT, 'version.json'), 'w', encoding='utf-8').write(
+    io.open(os.path.join(ROOT, 'version.json'), 'w', encoding='utf-8', newline='\n').write(
         json.dumps(data, ensure_ascii=False, indent=2))
-    io.open(os.path.join(ROOT, 'ota-manifest.js'), 'w', encoding='utf-8').write(
+    io.open(os.path.join(ROOT, 'ota-manifest.js'), 'w', encoding='utf-8', newline='\n').write(
         '/* metro3d OTA 清单 —— 由 data/build.py 自动生成，勿手改 */\n'
         'window.__OTA_MANIFEST = ' + json.dumps(data, ensure_ascii=False) + ';\n')
     print('[build] OTA 清单已生成：%s · md5 %s…' % (ver, md5[:10]))
