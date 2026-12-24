@@ -40,6 +40,7 @@
 - `check_html.py`：新增 `og:site_name` / `canonical` / JSON-LD / `color-scheme` / 门户注入残留 / `theme-color` 重复检查（检查项 7 → 9 类）
 - 三个检查脚本 stdout `errors='replace'`：Windows GBK 控制台不再因 `✓` 崩溃
 - E2E：新增 E13（开场相机不回弹）/ E14（标签避让统计）/ E15（面板互斥）/ E16（移动端抽屉），配置按桌面/移动分组路由
+- E2E：E7 星图俯冲改用「相机位姿静止 + 投影稳定 + 压在 canvas 上」三条件定位星点，修复 CI 软件 WebGL 下点空/超时；用例超时统一 60s（CI 无 GPU 帧慢）
 - 移除站级门户注入的主题层与暗色补丁，主题由应用自带 bootstrap 决定，避免注入层改写令牌与残留暗块
 
 ## [2.5.1] — 2026-12-17
