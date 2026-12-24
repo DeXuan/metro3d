@@ -203,6 +203,7 @@ test('E6 星图时间轴：滑杆到 1971 / 2010 时统计按建成年份收缩'
 });
 
 test('E7 星图俯冲：点击上海星点 → 退出星图并切到上海', async ({ page }) => {
+  test.setTimeout(60_000);
   await boot(page);
 
   // 先切到北京：否则「上海」可能是启动默认值，断言就没有证明力
@@ -219,10 +220,10 @@ test('E7 星图俯冲：点击上海星点 → 退出星图并切到上海', asy
 
   await page.mouse.click(point[0], point[1]);
 
-  await page.waitForTimeout(3_000);          // 俯冲 1.15s + 城市场景重建 + 开场扫入
-  await page.waitForFunction(() => window.__diag().nation === false, null, { timeout: 7_000 });
-
-  expect(await selectedCityText(page)).toContain('上海');
+  // 俯冲 1.15s + 城市场景重建 + 开场扫入。CI 的软件 WebGL 比本机慢数倍，
+  // 固定超时会偶发超时（2026-12-24 run 51674919619）→ 改用 poll 轮询可观测状态。
+  await expect.poll(async () => (await diag(page)).nation, { timeout: 25_000 }).toBe(false);
+  await expect.poll(async () => selectedCityText(page), { timeout: 10_000 }).toContain('上海');
 });
 
 test('E8 Esc：星图内按 Esc 退回城市模式并收起时间轴', async ({ page }) => {
