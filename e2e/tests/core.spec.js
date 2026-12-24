@@ -82,23 +82,44 @@ function selectedCityText(page) {
 
 /**
  * 星图里的城市星点只有在俯冲飞行结束后投影才有意义（飞行期间可能在视口外）。
- * 轮询 __nationScreen(id)，取「落在视口内且相邻两次读数相差 ≤ 8px」的坐标。
- * @param {import('playwright/test').Page} page
- * @param {string} cityId
- * @returns {Promise<number[] | null>}
+ * 轮询 __nationScreen(id)，取「落在视口内、压在 canvas 上、且相机连续 4 次采样
+ * （≈1.2s）静止、投影互差 ≤3px」的坐标。
+ *
+ * 为什么必须等相机静止：进入星图后是「开场俯冲 1.6s → 飞向星图机位 1.1s」两段
+ * 缓出动画。缓出尾段相机只是沿视线推近，星点投影几乎不动（看着像静止），
+ * 随后第二段动画把星点带走一百多像素，点击必然落空——只看像素差会误判
+ * （CI run 51677860151 E7 就是这样超时的）。相机位姿才是可靠的静止判据。
  */
 async function waitStableViewportPoint(page, cityId) {
-  let prev = null;
-  for (let i = 0; i < 30; i++) {                        // 最多 ~7.5s
-    const pt = await page.evaluate(id => window.__nationScreen(id), cityId);
-    const vp = await page.evaluate(() => ({ w: window.innerWidth, h: window.innerHeight }));
-    if (pt && pt[0] > 0 && pt[0] < vp.w && pt[1] > 0 && pt[1] < vp.h) {
-      if (prev && Math.abs(pt[0] - prev[0]) <= 8 && Math.abs(pt[1] - prev[1]) <= 8) return pt;
-      prev = pt;
+  const STABLE = 4, TOL = 3, GAP = 400;   // 连续 4 次采样 ≈1.2s
+  let last = null, run = 0, cam = null, camRun = 0;
+  for (let i = 0; i < 40; i++) {          // 最多 ~16s
+    const s = await page.evaluate(id => ({
+      pt: window.__nationScreen(id),
+      cam: (window.__diag().world || {}).cam || null,
+      w: window.innerWidth, h: window.innerHeight,
+    }), cityId);
+    const pt = s.pt;
+    const onCanvas = pt && await page.evaluate(([x, y]) => {
+      const el = document.elementFromPoint(x, y);
+      return !!el && el.tagName === 'CANVAS';       // 被时间轴/面板盖住时点不到
+    }, pt);
+    if (s.cam && cam && Math.max(...s.cam.map((v, k) => Math.abs(v - cam[k]))) <= 1) camRun++;
+    else camRun = 1;
+    cam = s.cam;
+    if (onCanvas && pt[0] > 0 && pt[0] < s.w && pt[1] > 0 && pt[1] < s.h) {
+      if (last && Math.abs(pt[0] - last[0]) <= TOL && Math.abs(pt[1] - last[1]) <= TOL) {
+        run++;
+      } else {
+        run = 1;
+      }
+      last = pt;
+      if (run >= STABLE && camRun >= STABLE) return pt;
     } else {
-      prev = null;
+      run = 0;
+      last = null;
     }
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(GAP);
   }
   return null;
 }
@@ -213,12 +234,24 @@ test('E7 星图俯冲：点击上海星点 → 退出星图并切到上海', asy
   await page.click('#btn-nation');
   await expect.poll(async () => (await diag(page)).nation, { timeout: 10_000 }).toBe(true);
 
+  // 星图默认带轨道漂移（autoRotateSpeed 0.25）：不冻结的话「连续 1.2s 稳定」永远
+  // 达不到。应用行为是 canvas 上 pointerdown 即停止漂移，先发一个空 pointerdown 定格。
+  await page.evaluate(() => document.getElementById('c')
+    .dispatchEvent(new PointerEvent('pointerdown', { clientX: 2, clientY: 2, bubbles: true })));
+
   // 俯冲飞行结束后星点投影才落在视口内；等它稳定再点
   const point = await waitStableViewportPoint(page, 'shanghai');
   expect(point, '上海星点应稳定落在视口内（__nationScreen 返回有效坐标）').not.toBeNull();
   if (!point) return;
 
+  const missBefore = await page.evaluate(() => window.__nationMiss || 0);
   await page.mouse.click(point[0], point[1]);
+
+  // 落空会累加 __nationMiss（应用内诊断计数）——画面已定格，重测坐标再点一次即可
+  if (await page.evaluate(m => (window.__nationMiss || 0) > m, missBefore)) {
+    const retry = await waitStableViewportPoint(page, 'shanghai');
+    if (retry) await page.mouse.click(retry[0], retry[1]);
+  }
 
   // 俯冲 1.15s + 城市场景重建 + 开场扫入。CI 的软件 WebGL 比本机慢数倍，
   // 固定超时会偶发超时（2026-12-24 run 51674919619）→ 改用 poll 轮询可观测状态。
