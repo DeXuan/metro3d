@@ -17,7 +17,9 @@ const LOCAL_INDEX = pathToFileURL(path.resolve(__dirname, '..', 'index.html')).h
 
 module.exports = defineConfig({
   testDir: './tests',
-  timeout: 30_000,
+  // CI runner 无 GPU（软件 WebGL），单文件 2.7MB 首屏 + 每次交互等帧都明显更慢：
+  // E15 在 run 51676664516 因累计耗时 >30s 超时（本地/以往均通过），统一放宽到 60s
+  timeout: 60_000,
   retries: 0,
   // 单文件应用（Three.js + 数据内联 ≈2.7MB）每个 page 都是一次全量解析 + WebGL 初始化。
   // 并行上下文会互相抢 CPU 反而更慢，串行跑总耗时更低也更稳定。
