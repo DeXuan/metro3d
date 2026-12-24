@@ -31,3 +31,6 @@ e2e/node_modules/
 e2e/test-results/
 e2e/playwright-report/
 _ota_srv/
+_ota_test/
+_ci_sim/
+dist/

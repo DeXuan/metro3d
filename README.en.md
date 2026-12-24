@@ -10,19 +10,19 @@
 
 [![CI](https://github.com/DeXuan/metro3d/actions/workflows/ci.yml/badge.svg)](https://github.com/DeXuan/metro3d/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Cities](https://img.shields.io/badge/cities-53-green)![Lines](https://img.shields.io/badge/lines-374-orange)![Stations](https://img.shields.io/badge/stations-8164-blue)]()
+[![Cities](https://img.shields.io/badge/cities-53-green)![Lines](https://img.shields.io/badge/lines-377-orange)![Stations](https://img.shields.io/badge/stations-8180-blue)]()
 [![Single File](https://img.shields.io/badge/build-single%20HTML-blue)]()
 
 ## ✨ Highlights
 
 - **Real coordinates, exaggerated depth** — WGS84 projection at 1 unit = 100 m; vertical exaggeration 30×–400× (adjustable) makes 15 m-deep tunnels legible at 60 km scale
-- **53 cities / 374 lines / 8,164 stations** — official line colors, loop lines closed, transfer stations linked
-- **Station search** — fuzzy search across all 8,164 stations and 11 bridges, cross-city camera fly-to
+- **53 cities / 377 lines / 8,180 stations** — official line colors, loop lines closed, transfer stations linked
+- **Station search** — fuzzy search across all 8,180 stations and 11 bridges, cross-city camera fly-to
 - **Live trains** — synthetic headway service gliding along real track curves (above ground, under rivers)
 - **Network growth timeline** — drag the year slider (1969→2026) to replay how each city's network grew
 - **River crossings marked** — gold pulsing rings at tunnel locations with max-depth labels
-- **Rivers & landmarks** — major rivers drawn with scaled labels; 65 landmark buildings in 12 styles
-- **HSR network** — 24 national trunk corridors clipped per city: 50 cities covered with silver-white tracks and fast white trains (2020s timetable not included); HSR stations marked as golden cubes with metro-transfer links
+- **Rivers & landmarks** — major rivers drawn with scaled labels; 99 landmark buildings in 12 styles
+- **HSR network** — 24 national trunk corridors clipped per city: 51 cities covered with silver-white tracks and fast white trains (2020s timetable not included); HSR stations marked as golden cubes with metro-transfer links
 - **11 mega bridges** — HZMB, Shenzhen-Zhongshan, Sutong, Beipanjiang… with water surface, piers, box girders, towers, aviation lights, and valley terrain
 - **Depth coloring** — network-wide gradient by station depth
 - **Sharing** — 7-dimension deep links (`city` / `line` / `bridge` / `year` / `cam` / `theme` / `layers`), QR code generated locally, 8K poster mode (`?poster=1`)
@@ -44,12 +44,13 @@ Single self-contained file: Three.js r160 + OrbitControls + all data inlined. **
 | Metric | Value |
 |---|---|
 | Cities | **53** (51 mainland + Taipei / Taoyuan / Kaohsiung / Macau / Hong Kong) |
-| Lines | **374** (all with opening-year metadata) |
-| Stations | **8,164** (2,237 transfer entries, 27.4%) |
-| Rivers | 45 cities |
-| Landmarks | 65 (29 cities) |
-| River-crossing markers | 39 (11 cities) |
-| File size | 2.3 MB (≈490 KB gzipped) |
+| Lines | **377** (all with opening-year metadata) |
+| Stations | **8,180** (2,241 transfer entries, 27.4%) |
+| Rivers | 46 cities |
+| Landmarks | 99 (30 cities) |
+| River-crossing markers | 47 (19 cities) |
+| Airports | 26 (23 cities) |
+| File size | 2.6 MB (≈577 KB gzipped) |
 
 ## 🗂 Project Structure
 
@@ -57,10 +58,14 @@ Single self-contained file: Three.js r160 + OrbitControls + all data inlined. **
 metro3d/
 ├── index.html          # ★ The whole app (engine + data inlined)
 ├── lib/                # Inlined library sources for upgrades
+├── src/app.js          # ★ Business logic (inlined into index.html at build)
 ├── data/
 │   ├── metro_all.json  # ★ Full dataset (53 cities)
-│   ├── build.py        # Inlines JSON into index.html (--check for CI)
-│   └── check_data.py   # Data quality self-check (CI runs this)
+│   ├── build.py        # Inlines app.js + syncs version/OTA manifest (--check for CI)
+│   ├── check_data.py   # Data quality self-check (CI runs this)
+│   ├── check_html.py   # HTML/PWA/meta structure check (CI runs this)
+│   └── check_errors.py # Silent-failure gate (CI runs this)
+├── e2e/                # Playwright regression (E1–E16 + visual V1–V4)
 ├── docs/screenshots/
 ├── DEPLOY.md / deploy.sh / deploy.bat
 └── README.md / README.en.md / CONTRIBUTING.md / CHANGELOG.md

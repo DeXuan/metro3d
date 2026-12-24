@@ -6,6 +6,12 @@
 """
 import io, os, re, sys
 
+# Windows 控制台默认 GBK，无法编码 ✓ 等符号 → 替换而非崩溃（检查逻辑不变）
+try:
+    sys.stdout.reconfigure(errors='replace')
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'index.html')
 h = io.open(HTML, encoding='utf-8').read()

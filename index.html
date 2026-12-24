@@ -12,34 +12,34 @@
   内联第三方：Three.js r160 / OrbitControls (MIT)
   数据来源：OpenStreetMap (ODbL) / 高德地图公开接口
 -->
-<html lang="zh-CN" style="background-color:light-dark(#f7f8fa,#101418)">
-<head><script>/*v2theme*/(function(){try{var KS=['aihot_theme_v3','aihot_theme_v2','aihot_theme_v1','ai-daily-theme'],m='auto';for(var i=0;i<KS.length;i++){var v=localStorage.getItem(KS[i]);if(v==='auto'||v==='light'||v==='dark'){m=v;break;}}var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);if(m==='light'||m==='dark'){try{localStorage.setItem('aihot_theme_v1',m);}catch(e3){}}var SS=['tech','minimal','warm','pro'],sv=null;try{sv=localStorage.getItem('aihot_style_v1');}catch(e2){}if(SS.indexOf(sv)<0)sv='tech';d.setAttribute('data-style',sv);}catch(e){}})();</script>
-
+<html lang="zh-CN">
+<head><script>/* metro3d theme bootstrap：首屏按本地偏好定主题，避免浅色用户黑闪 */ (function(){try{var t=localStorage.getItem('metro3d-theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.backgroundColor=(t==='light'?'#f7f8fa':'#101418');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 
 <meta charset="UTF-8">
 <meta name="theme-color" content="#050a13">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="中国 54 城轨道交通三维地下线网（含京张高铁八达岭长城站 -102m）+ 超级桥梁 11 座 + 🌌 全国星图总览（54 城微缩线网按真实经纬度同屏发光，点击城市俯冲进入）：真实经纬度投影、官方线路色、埋深起伏、越江隧道高亮。数据仅供演示，禁止用于工程/测绘/导航。">
-<meta name="theme-color" content="#060c16">
-<meta name="color-scheme" content="dark">
+<meta name="description" content="中国 53 城轨道交通三维地下线网（含京张高铁八达岭长城站 -102m）+ 超级桥梁 11 座 + 🌌 全国星图总览（53 城微缩线网按真实经纬度同屏发光，点击城市俯冲进入）：真实经纬度投影、官方线路色、埋深起伏、越江隧道高亮。数据仅供演示，禁止用于工程/测绘/导航。">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230a1626%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2219%22%20fill%3D%22none%22%20stroke%3D%22%234FC2E8%22%20stroke-width%3D%225%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226.5%22%20fill%3D%22%23FFC44D%22/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AI 每日晨报 · DIY 专栏">
-<meta property="og:title" content="城市地铁与超级桥梁 · 三维立体视图">
-<meta property="og:description" content="中国 54 城 · 377 条线路 · 8180 站点：🌌 全国星图总览 + 3D 呈现地下埋深与越江隧道（含京张高铁八达岭长城站 -102 米——世界最深高铁站）+ 港珠澳、深中通道等 11 座超级桥梁三维模型。">
+<meta property="og:site_name" content="中国城市地铁与超级桥梁 · 三维立体视图">
+<meta property="og:title" content="中国城市地铁与超级桥梁 · 三维立体视图">
+<meta property="og:description" content="中国 53 城 · 377 条线路 · 8180 站点：🌌 全国星图总览 + 3D 呈现地下埋深与越江隧道（含京张高铁八达岭长城站 -102 米——世界最深高铁站）+ 港珠澳、深中通道等 11 座超级桥梁三维模型。">
 <meta property="og:image" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/poster/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="城市地铁与超级桥梁 · 三维立体视图">
-<meta name="twitter:description" content="中国 54 城 · 377 条线路 · 8180 站点：🌌 全国星图总览 + 3D 呈现地下埋深与越江隧道（含京张高铁八达岭长城站 -102 米——世界最深高铁站）+ 港珠澳、深中通道等 11 座超级桥梁三维模型。">
+<meta name="twitter:title" content="中国城市地铁与超级桥梁 · 三维立体视图">
+<meta name="twitter:description" content="中国 53 城 · 377 条线路 · 8180 站点：🌌 全国星图总览 + 3D 呈现地下埋深与越江隧道（含京张高铁八达岭长城站 -102 米——世界最深高铁站）+ 港珠澳、深中通道等 11 座超级桥梁三维模型。">
 <meta name="twitter:image" content="https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/poster/og-cover.jpg">
+<link rel="canonical" href="https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"中国城市地铁与超级桥梁 · 三维立体视图","url":"https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/","applicationCategory":"EducationalApplication","operatingSystem":"Any modern browser","isAccessibleForFree":true,"description":"53 城轨道交通三维地下线网与 11 座超级桥梁的可视化演示，含全国星图总览、埋深起伏与越江隧道标记。","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
 
-<title>中国城市地铁与超级桥梁 · 三维立体视图 · 54 城线网</title>
+<title>中国城市地铁与超级桥梁 · 三维立体视图 · 53 城线网</title>
 <style>
   html:root{
     --panel-bg: rgba(var(--panel-rgb), 0.78);
@@ -47,6 +47,7 @@
     --text: #dceaf7;
     --text-dim: #8fb0c9;
     --accent: #4FC2E8;
+    --accent-rgb: 79, 194, 232;
     --radius: 12px;
     --panel-rgb: 8, 18, 34;
     --border-rgb: 110, 190, 255;
@@ -58,7 +59,7 @@
     --fs-2xs: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-lg: 15px; --fs-xl: 16px;
     --r-sm: 3px; --r-md: 8px; --r-lg: 12px; --r-pill: 999px;
     --btn-bg: rgba(20, 40, 66, .78);
-    --btn-bg-on: rgba(79, 194, 232, .18);
+    --btn-bg-on: rgba(var(--accent-rgb), .18);
     --btn-border: rgba(var(--border-rgb), .20);
     --shadow-panel: 0 8px 32px rgba(0, 0, 0, .45);
     --shadow-float: 0 4px 16px rgba(0, 0, 0, .35);
@@ -69,6 +70,7 @@
     --text: #1a2a3a;
     --text-dim: #5a708a;
     --accent: #0768a8;   /* v2.2.0 无障碍：原 #0a84d0 在浅底仅 3.2~3.9:1，加深至 ~5:1 */
+    --accent-rgb: 7, 104, 168;
     --panel-rgb: 255, 255, 255;
     --border-rgb: 60, 100, 150;
     --input-rgb: 240, 245, 250;
@@ -85,9 +87,11 @@
   /* v2.5.1：暗色主题恢复应用自身色板与玻璃面板
      站级注入层用 html[data-style][data-theme] 与 html[data-theme="dark"] body .panel
      覆盖了 --accent/--text 和 .panel 背景；令牌改挂在 main 上（继承优先），
-     .panel 规则加 main 提升特异性。浅色主题不受影响。 */
-  html[data-theme="dark"] body main{ --text:#dceaf7; --text-dim:#8fb0c9; --accent:#4FC2E8; }
+     .panel 规则加 main 提升特异性。v2.6.0 补浅色镜像，保证注入层下仍用应用色板。 */
+  html[data-theme="dark"] body main{ --text:#dceaf7; --text-dim:#8fb0c9; --accent:#4FC2E8; --accent-rgb:79,194,232; }
+  html[data-theme="light"] body main{ --text:#1a2a3a; --text-dim:#5a708a; --accent:#0768a8; --accent-rgb:7,104,168; }
   html[data-theme="dark"] body main .panel{ background:var(--panel-bg); border-color:var(--panel-border); }
+  html[data-theme="light"] body main .panel{ background:var(--panel-bg); border-color:var(--panel-border); }
   /* 站级注入的「本文目录」在此全屏 3D 应用里无意义，且躲在控制面板玻璃后透出脏块 */
   .v2-toc{ display:none !important; }
   :root[data-theme="light"] .chip.u{ color:#076b47; border-color:rgba(10,138,92,.45); }
@@ -145,7 +149,7 @@
   .ctrl-slider-row > span{ flex:none; white-space:nowrap; }
   .ctrl-slider-row input[type=range]{ flex:1; min-width:0; accent-color:var(--accent); height:14px; }
   #vscale-val{ width:44px; text-align:right; color:var(--accent); font-variant-numeric:tabular-nums; }
-  .btn-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .btn-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .btn{
     flex:1; min-width:calc(50% - 6px);
     background:var(--btn-bg); color:var(--text);
@@ -156,10 +160,14 @@
   }
   .btn:active{ transform:scale(.98); }
   .btn:hover{ color:var(--text); border-color:rgba(var(--border-rgb), .45); }
-  .btn.on{ background:var(--btn-bg-on); color:var(--accent); border-color:rgba(79,194,232,.55); font-weight:600; }
+  .btn.on{ background:var(--btn-bg-on); color:var(--accent); border-color:rgba(var(--accent-rgb),.55); font-weight:600; }
+  /* v2.6.0：按钮按语义分组，降低 20 个按钮的认知负担（不删功能） */
+  .btn-group{ margin-top:9px; padding-top:7px; border-top:1px dashed rgba(var(--border-rgb), .16); }
+  .btn-group:first-of-type{ margin-top:10px; padding-top:0; border-top:0; }
+  .btn-group-title{ font-size:var(--fs-2xs); letter-spacing:1.2px; color:var(--text-dim); margin:0 0 5px 2px; }
 
   /* ---------- 站点列表 ---------- */
-  #panel-list{ top:14px; right:266px; width:228px; max-height:calc(100vh - 120px); display:flex; flex-direction:column; }
+  #panel-list{ top:14px; right:266px; width:260px; max-height:calc(100vh - 120px); display:flex; flex-direction:column; }
   #panel-list h2{ font-size:13px; color:var(--text-dim); font-weight:600; letter-spacing:1px; margin-bottom:6px; flex:none; }
   #st-list{ overflow-y:auto; overscroll-behavior:contain; margin-right:-6px; padding-right:6px; }
   #st-list::-webkit-scrollbar{ width:4px; }
@@ -169,18 +177,20 @@
     padding:6px 6px; border:0; border-radius:8px; background:transparent;
     color:var(--text); font-size:12px; cursor:pointer; text-align:left; font-family:inherit;
   }
-  .st-row:hover{ background:rgba(79,194,232,.1); }
-  .st-row.active{ background:rgba(79,194,232,.18); outline:1px solid rgba(79,194,232,.4); }
-  .st-idx{ color:var(--text-dim); font-size:10px; width:18px; flex:none; font-variant-numeric:tabular-nums; }
-  .st-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .st-tr{ font-size:10px; color:var(--text-dim); background:rgba(140,170,200,.15); border-radius:4px; padding:1px 3px; flex:none; }
-  .st-depth{ font-size:10px; flex:none; min-width:38px; text-align:right; font-variant-numeric:tabular-nums; }
+  .st-row:hover{ background:rgba(var(--accent-rgb),.1); }
+  .st-row.active{ background:rgba(var(--accent-rgb),.18); outline:1px solid rgba(var(--accent-rgb),.4); }
+  .st-idx{ color:var(--text-dim); font-size:11px; width:20px; flex:none; font-variant-numeric:tabular-nums; }
+  .st-line{ width:3px; height:14px; border-radius:2px; flex:none; }
+  .st-name{ flex:1 1 auto; min-width:48px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .st-tr{ font-size:11px; color:var(--text-dim); background:rgba(140,170,200,.15); border-radius:4px; padding:1px 5px; flex:0 1 auto; min-width:0; max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .st-depth{ font-size:11px; flex:none; min-width:42px; text-align:right; font-variant-numeric:tabular-nums; color:var(--text-dim); }
+  .st-empty{ padding:14px 8px; font-size:12px; color:var(--text-dim); text-align:center; }
 
   /* ---------- 信息卡 ---------- */
-  #info-card{ left:14px; bottom:52px; width:280px; max-width:calc(100vw - 28px); display:none; }
+  #info-card{ left:14px; bottom:52px; width:280px; max-width:calc(100vw - 28px); display:none; z-index:12; }
   #info-card.show{ display:block; }
   .ic-head{ display:flex; align-items:center; gap:9px; }
-  .ic-idx{ font-size:11px; color:var(--accent); border:1px solid rgba(79,194,232,.5); border-radius:6px; padding:2px 6px; }
+  .ic-idx{ font-size:11px; color:var(--accent); border:1px solid rgba(var(--accent-rgb),.5); border-radius:6px; padding:2px 6px; }
   .ic-head h3{ font-size:16px; flex:1; }
   .ic-close{ background:none; border:0; color:var(--text-dim); font-size:15px; cursor:pointer; padding:4px 6px; }
   .ic-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
@@ -190,7 +200,7 @@
   .chip.t{ color:#a8c8ff; border-color:rgba(168,200,255,.35); }
   .ic-depth{ margin-top:10px; font-size:12px; color:var(--text-dim); }
   .ic-depth b{ font-size:18px; color:var(--text); margin:0 2px; font-variant-numeric:tabular-nums; }
-  .ic-bar{ height:5px; border-radius:3px; background:rgba(255,255,255,.08); margin-top:6px; overflow:hidden; }
+  .ic-bar{ height:6px; border-radius:3px; background:rgba(var(--border-rgb), .22); margin-top:6px; overflow:hidden; }
   .ic-bar i{ display:block; height:100%; border-radius:3px; }
   .ic-note{ margin-top:8px; font-size:11px; color:var(--text-dim); line-height:1.55; }
 
@@ -202,16 +212,16 @@
     padding:6px 16px; white-space:nowrap; pointer-events:none;
     transition:opacity 1s; backdrop-filter:blur(8px);
   }
-  #note{ position:fixed; z-index:9; right:14px; bottom:14px; font-size:var(--fs-xs); color:var(--text-dim); text-align:right; line-height:1.5; pointer-events:none; max-width:46vw; }
+  #note{ position:fixed; z-index:9; right:14px; bottom:48px; font-size:var(--fs-xs); color:var(--text-dim); text-align:right; line-height:1.5; pointer-events:none; max-width:46vw; }
 
   /* ---------- 加载/错误 ---------- */
   #loading{
     position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; gap:16px;
-    align-items:center; justify-content:center; background:#050a13;
+    align-items:center; justify-content:center; background:var(--body-bg);
     transition:opacity .6s; font-size:13px; color:var(--text-dim);
   }
   #loading.hide{ opacity:0; pointer-events:none; }
-  .spinner{ width:34px; height:34px; border-radius:50%; border:3px solid rgba(79,194,232,.18); border-top-color:var(--accent); animation:spin 1s linear infinite; }
+  .spinner{ width:34px; height:34px; border-radius:50%; border:3px solid rgba(var(--accent-rgb),.18); border-top-color:var(--accent); animation:spin 1s linear infinite; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
   #load-error{ display:none; text-align:center; line-height:1.8; padding:0 20px; }
   #load-error a{ color:var(--accent); }
@@ -226,22 +236,30 @@
     #panel-title .h1-btn{ width:32px; height:32px; }
     .search-row input{ min-height:34px; }
     #panel-title{ width:calc(100vw - 28px); }
-    #panel-ctrl{ top:auto; bottom:64px; right:14px; width:210px; display:none; }
+    #panel-ctrl{ top:auto; bottom:104px; right:14px; width:210px; display:none;
+      max-height:calc(100vh - 270px); overflow-y:auto; overscroll-behavior:contain; }
     #panel-ctrl.show{ display:block; }
     #panel-list{
       top:auto; bottom:0; left:0; right:0; width:auto;
       max-height:46vh; border-radius:16px 16px 0 0;
-      display:none; padding-bottom:max(14px, env(safe-area-inset-bottom));
+      display:none; padding-top:14px; padding-bottom:max(14px, env(safe-area-inset-bottom));
+    }
+    #panel-list::before{
+      content:''; position:absolute; top:6px; left:50%; transform:translateX(-50%);
+      width:36px; height:4px; border-radius:2px; background:rgba(var(--border-rgb), .35);
     }
     #panel-list.show{ display:flex; }
     #st-list{ max-height:calc(46vh - 60px); }
+    body.list-open #btn-list-toggle{ bottom:calc(46vh + 8px); }
+    /* v2.6.0：抽屉打开时隐藏被它盖住的浮钮与罗盘，避免互相压盖 */
+    body.list-open #compass, body.list-open #btn-ctrl-toggle{ display:none !important; }
     #info-card{ bottom:56px; }
     #note{ display:none; }
     #hint{ display:none; }
     #btn-list-toggle{
       display:block; position:fixed; z-index:11; right:14px; bottom:14px;
       background:rgba(var(--panel-rgb), .85); color:var(--accent);
-      border:1px solid rgba(79,194,232,.45); border-radius:var(--r-pill);
+      border:1px solid rgba(var(--accent-rgb),.45); border-radius:var(--r-pill);
       padding:9px 16px; font-size:13px; cursor:pointer; backdrop-filter:blur(8px);
     }
     #btn-ctrl-toggle{
@@ -262,42 +280,19 @@
   }
   .lg-chip-btn:hover{ color:var(--text); border-color:rgba(var(--border-rgb), .5); }
   .lg-chip-btn i{ width:12px; height:5px; border-radius:3px; }
-  .lg-chip-btn.active{ background:rgba(79,194,232,.18); color:var(--accent); border-color:rgba(79,194,232,.55); }
+  .lg-chip-btn.active{ background:rgba(var(--accent-rgb),.18); color:var(--accent); border-color:rgba(var(--accent-rgb),.55); }
 
   /* ---------- 站点列表分组 ---------- */
   .grp-head{
     display:flex; align-items:center; gap:8px; width:100%; margin-top:4px;
-    background:rgba(var(--input-rgb), .45); border:0; border-radius:8px; padding:7px 8px;
+    min-height:32px; background:rgba(var(--input-rgb), .45); border:0; border-radius:8px; padding:6px 8px;
     color:var(--text); font-size:12px; cursor:pointer; font-family:inherit; text-align:left;
   }
-  .grp-head:hover{ background:rgba(79,194,232,.12); }
+  .grp-head:hover{ background:rgba(var(--accent-rgb),.12); }
   .grp-head i{ width:14px; height:6px; border-radius:3px; flex:none; }
-  .grp-head b{ color:var(--text-dim); font-weight:400; font-size:11px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .grp-head::after{ content:'▶'; margin-left:auto; font-size:10px; color:var(--text-dim); transition:transform .2s; }
-  .grp-head.open::after{ transform:rotate(90deg); }
-  .grp-body{ padding-left:6px; }
-
-  /* ---------- 多线路图例 ---------- */
-  .lg-grid{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
-  .lg-chip-btn{
-    display:flex; align-items:center; gap:5px; background:rgba(var(--input-rgb), .6);
-    border:1px solid var(--panel-border); border-radius:12px; padding:3px 8px;
-    color:var(--text-dim); font-size:11px; cursor:pointer; transition:all .15s;
-  }
-  .lg-chip-btn:hover{ color:var(--text); border-color:rgba(var(--border-rgb), .5); }
-  .lg-chip-btn i{ width:12px; height:5px; border-radius:3px; }
-  .lg-chip-btn.active{ background:rgba(79,194,232,.18); color:var(--accent); border-color:rgba(79,194,232,.55); }
-
-  /* ---------- 站点列表分组 ---------- */
-  .grp-head{
-    display:flex; align-items:center; gap:8px; width:100%; margin-top:4px;
-    background:rgba(var(--input-rgb), .45); border:0; border-radius:8px; padding:7px 8px;
-    color:var(--text); font-size:12px; cursor:pointer; font-family:inherit; text-align:left;
-  }
-  .grp-head:hover{ background:rgba(79,194,232,.12); }
-  .grp-head i{ width:14px; height:6px; border-radius:3px; flex:none; }
-  .grp-head b{ color:var(--text-dim); font-weight:400; font-size:11px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .grp-head::after{ content:'▶'; margin-left:auto; font-size:10px; color:var(--text-dim); transition:transform .2s; }
+  .grp-head span{ white-space:nowrap; flex:none; }
+  .grp-head b{ flex:1 1 0; color:var(--text-dim); font-weight:400; font-size:11px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
+  .grp-head::after{ content:'▶'; margin-left:4px; font-size:10px; color:var(--text-dim); transition:transform .2s; }
   .grp-head.open::after{ transform:rotate(90deg); }
   .grp-body{ padding-left:6px; }
 
@@ -309,7 +304,7 @@
     cursor:pointer; font-size:15px; line-height:1; padding:2px 7px; border-radius:6px;
     transition:all .15s;
   }
-  #btn-list-collapse:hover{ background:rgba(79,194,232,.14); color:var(--text); }
+  #btn-list-collapse:hover{ background:rgba(var(--accent-rgb),.14); color:var(--text); }
   #btn-list-float{
     display:none; position:fixed; z-index:11; right:14px; top:50%;
     transform:translateY(-50%);
@@ -336,7 +331,7 @@
     border-radius:var(--r-md); width:26px; height:24px; font-size:12px; cursor:pointer; line-height:1;
     display:flex; align-items:center; justify-content:center; transition:all .15s; padding:0;
   }
-  .h1-btn:hover{ color:var(--accent); border-color:rgba(79,194,232,.55); }
+  .h1-btn:hover{ color:var(--accent); border-color:rgba(var(--accent-rgb),.55); }
   #btn-title-toggle{ display:none; }
 
   /* ---------- 分享面板 ---------- */
@@ -350,11 +345,11 @@
   .sh-head button{ background:none; border:0; color:var(--text-dim); font-size:14px; cursor:pointer; padding:2px 6px; }
   .sh-link{ display:flex; gap:6px; }
   .sh-link input{
-    flex:1; min-width:0; background:rgba(12,26,44,.9); border:1px solid var(--panel-border);
+    flex:1; min-width:0; background:rgba(var(--input-rgb), .9); border:1px solid var(--panel-border);
     border-radius:var(--r-md); color:var(--text); font-size:11px; padding:6px 8px; outline:none;
   }
   .sh-link button{
-    background:rgba(79,194,232,.16); border:1px solid rgba(79,194,232,.5); color:var(--accent);
+    background:rgba(var(--accent-rgb),.16); border:1px solid rgba(var(--accent-rgb),.5); color:var(--accent);
     border-radius:var(--r-md); font-size:11px; padding:0 10px; cursor:pointer; white-space:nowrap;
   }
   .sh-qr{ margin-top:10px; text-align:center; }
@@ -364,7 +359,7 @@
     flex:1; background:rgba(var(--input-rgb), .75); border:1px solid var(--panel-border); border-radius:var(--r-md);
     color:var(--text); font-size:11px; padding:7px 2px; cursor:pointer; transition:all .15s;
   }
-  .sh-btns button:hover{ border-color:rgba(79,194,232,.55); color:var(--accent); }
+  .sh-btns button:hover{ border-color:rgba(var(--accent-rgb),.55); color:var(--accent); }
   .sh-tip{ margin-top:8px; font-size:11px; color:var(--text-dim); line-height:1.55; min-height:14px; }
 
   /* ---------- 移动端：顶部面板折叠 ---------- */
@@ -397,7 +392,7 @@
     border-bottom:1px solid rgba(var(--border-rgb), .08);
   }
   #search-drop .sr:last-child{ border-bottom:none; }
-  #search-drop .sr:hover, #search-drop .sr.act{ background:rgba(79,194,232,.16); }
+  #search-drop .sr:hover, #search-drop .sr.act{ background:rgba(var(--accent-rgb),.16); }
   #search-drop .sr i{ width:8px; height:8px; border-radius:2px; flex:none; }
   #search-drop .sr b{ flex:none; font-weight:600; }
   #search-drop .sr span{ color:var(--text-dim); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -406,8 +401,8 @@
 
   /* ---------- 纵断面面板 ---------- */
   #profile-panel{
-    left:50%; bottom:52px; transform:translateX(-50%);
-    width:min(760px, calc(100vw - 300px)); display:none; padding:9px 12px 10px;
+    left:14px; bottom:52px; z-index:11;
+    width:min(760px, calc(100vw - 320px)); display:none; padding:9px 12px 10px;
   }
   #profile-panel.show{ display:block; }
   #profile-panel .pf-head{ display:flex; align-items:center; gap:8px; margin-bottom:5px; }
@@ -417,7 +412,7 @@
   #profile-panel .pf-close.on{ color:var(--accent); }
   #profile-canvas{ display:block; width:100%; cursor:crosshair; }
   @media (max-width: 860px){
-    #profile-panel{ width:calc(100vw - 28px); bottom:46px; }
+    #profile-panel{ left:14px; width:calc(100vw - 28px); bottom:46px; }
   }
 
   /* ---------- 城市对比面板 ---------- */
@@ -450,7 +445,7 @@
     transition:none; will-change:transform;
   }
   #compass-rose .dir{
-    position:absolute; left:50%; top:50%; font-size:10px; line-height:1;
+    position:absolute; left:50%; top:50%; font-size:11px; line-height:1;
     font-weight:600; color:var(--text-dim);
   }
   #compass-rose .dir.n{ color:#ff6a5e; }
@@ -463,7 +458,7 @@
   }
   #compass .deg{
     position:absolute; left:50%; bottom:3px; transform:translateX(-50%);
-    font-size:10px; color:var(--text-dim); white-space:nowrap;
+    font-size:11px; color:var(--text-dim); white-space:nowrap;
   }
   /* 罗盘移动端重定位（v1.7.0）：窄屏压住标题 → 移到左下角缩小。
      必须位于基础规则之后（同优先级靠后生效）。 */
@@ -490,14 +485,14 @@
   #ota-banner{
     position:fixed; z-index:85; left:14px; bottom:16px;
     display:flex; align-items:center; gap:10px;
-    background:rgba(var(--panel-rgb), .94); border:1px solid rgba(79,194,232,.4);
+    background:rgba(var(--panel-rgb), .94); border:1px solid rgba(var(--accent-rgb),.4);
     border-radius:var(--r-lg); padding:8px 12px; font-size:12px; color:var(--text);
     box-shadow:0 2px 14px rgba(0,0,0,.4); animation:ota-pop .25s ease;
   }
   @keyframes ota-pop{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
   #ota-banner .ota-sub{ color:var(--text-dim); font-size:11px; }
   #ota-banner #ota-go{
-    border:1px solid rgba(79,194,232,.6); background:rgba(79,194,232,.18); color:var(--accent);
+    border:1px solid rgba(var(--accent-rgb),.6); background:rgba(var(--accent-rgb),.18); color:var(--accent);
     border-radius:var(--r-md); padding:5px 12px; font-size:12px; cursor:pointer;
   }
   #ota-banner #ota-x{
@@ -547,12 +542,12 @@
   #tour-card .tr b{ display:block; font-size:13px; color:var(--text); }
   #tour-card .tr span{ font-size:11px; color:var(--text-dim); line-height:1.5; }
   #tour-card .tour-btn{
-    margin-top:6px; width:100%; padding:9px; border-radius:8px; border:1px solid rgba(79,194,232,.55);
-    background:rgba(79,194,232,.16); color:var(--accent); font-size:13px; cursor:pointer;
+    margin-top:6px; width:100%; padding:9px; border-radius:8px; border:1px solid rgba(var(--accent-rgb),.55);
+    background:rgba(var(--accent-rgb),.16); color:var(--accent); font-size:13px; cursor:pointer;
   }
   /* ---------- 图层面板 ---------- */
   #layer-panel{
-    top:270px; right:14px; width:176px; display:none; padding:10px 12px;
+    top:270px; right:264px; width:188px; display:none; padding:10px 12px; z-index:14;
   }
   #layer-panel.show{ display:block; }
   #layer-panel .lp-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
@@ -563,6 +558,9 @@
     padding:4px 2px; cursor:pointer; user-select:none;
   }
   #layer-panel .lp-row input{ accent-color: var(--accent); }
+  @media (max-width: 860px){
+    #layer-panel{ left:14px; right:14px; top:auto; bottom:76px; width:auto; }
+  }
   /* ---------- 提示条 ---------- */
   .perf-toast{
     position:fixed; left:50%; bottom:64px; transform:translateX(-50%); z-index:90;
@@ -593,11 +591,19 @@
 
   /* —— 深度之最（v1.9.1）：全国深埋站排行榜（实时计算自 8180 站数据）—— */
   #deeptop-panel{ top:14px; right:264px; width:300px; display:none; padding:11px 13px;
-    max-height:calc(100vh - 28px); overflow:auto; }
-  #deeptop-panel.show{ display:block; }
+    max-height:calc(100vh - 28px); overflow:hidden; }
+  #deeptop-panel.show{ display:flex; flex-direction:column; }
+  #deeptop-panel .pf-head{ flex:none; position:sticky; top:0; z-index:2;
+    display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:8px; row-gap:2px;
+    margin:-2px 0 6px; padding:2px 0 6px; background:var(--panel-bg); }
+  #deeptop-panel .pf-head b{ grid-column:1; font-size:13px; }
+  #deeptop-panel .pf-head .pf-sub{ grid-column:1/-1; font-size:11px; color:var(--text-dim); }
+  #deeptop-panel .pf-head .pf-close{ grid-column:2; grid-row:1; background:none; border:none;
+    color:var(--text-dim); cursor:pointer; font-size:15px; line-height:1; padding:2px 4px; }
+  #deeptop-list{ flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
   #deeptop-panel .dt-row{ display:flex; align-items:center; gap:9px; padding:7px 8px;
     border-radius:var(--r-md); cursor:pointer; }
-  #deeptop-panel .dt-row:hover, #deeptop-panel .dt-row:focus-visible{ background:rgba(79,194,232,.12); outline:none; }
+  #deeptop-panel .dt-row:hover, #deeptop-panel .dt-row:focus-visible{ background:rgba(var(--accent-rgb),.12); outline:none; }
   #deeptop-panel .dt-rank{ width:26px; text-align:center; font-weight:700; font-size:12px;
     color:var(--text-dim); flex:none; }
   #deeptop-panel .dt-rank.top{ color:var(--accent); }
@@ -608,7 +614,7 @@
   #deeptop-panel .dt-city{ font-size:11px; color:var(--text-dim); margin-top:1px; }
   #deeptop-panel .dt-bar{ height:3px; border-radius:2px; background:rgba(var(--border-rgb), .25);
     margin-top:4px; overflow:hidden; }
-  #deeptop-panel .dt-bar i{ display:block; height:100%; background:rgba(79,194,232,.6); }
+  #deeptop-panel .dt-bar i{ display:block; height:100%; background:rgba(var(--accent-rgb),.6); }
   #deeptop-panel .dt-depth{ flex:none; font-weight:700; color:var(--accent); font-size:12px; }
   #deeptop-panel .dt-note{ font-size:11px; color:var(--text-dim); margin:10px 2px 2px; line-height:1.6; }
   @media (max-width: 860px){
@@ -617,19 +623,31 @@
     #deeptop-panel .pf-sub{ display:none; }
   }
 
+  /* v2.6.0：工具面板互斥——分享/对比打开时收起控制面板，避免面板叠放 */
+  body.share-open #panel-ctrl{ display:none !important; }
+  @media (max-width: 860px){
+    body.cmp-open #panel-ctrl,
+    body.layer-open #panel-ctrl{ display:none !important; }
+  }
+
   /* ===== v2.2.0 无障碍补强（审计 P1-3/P1-9）===== */
-  /* 键盘焦点环：原先多处 outline:none 无替代（WCAG 2.4.7） */
-  :where(button, a, input, select, textarea, [tabindex]):focus-visible{
-    outline:2px solid var(--accent); outline-offset:2px; border-radius:6px;
+  /* 键盘焦点环：显式选择器 + !important，避免被控件自身 outline:none 顶掉（WCAG 2.4.7） */
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--accent) !important; outline-offset:2px !important; border-radius:6px;
   }
   /* 浅色主题下 .dt-src（#30d158 在浅底仅 1.97:1）与来源 chip 加深 */
   html[data-theme="light"] .dt-src{ color:#0a7a3d; }
-  html[data-theme="light"] .chip.u{ color:#076b47; }
-  html[data-theme="light"] .chip.e{ color:#7a4d00; }
   /* 减少动态（系统偏好或 &rm=1）：CSS 层一并关闭过渡与旋转动画 */
   html[data-reduce-motion="1"] *, html[data-reduce-motion="1"] *::before, html[data-reduce-motion="1"] *::after{
     animation-duration:.001ms !important; animation-iteration-count:1 !important;
     transition-duration:.001ms !important; scroll-behavior:auto !important;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important; animation-iteration-count:1 !important;
+      transition-duration:.001ms !important; scroll-behavior:auto !important;
+    }
   }
 
   /* 屏幕阅读器专用（视觉隐藏但可朗读）——v2.2.0 */
@@ -660,477 +678,6 @@
   }
 </style>
 
-<!--v2themelayer-->
-<style id="v2theme-layer">
-/* 🔴 2026-10-19：隐藏页面自带旧主题按钮 #themeToggle —— 它与注入 FAB(v2-theme-fab)
-   形成双按钮并存，且其脚本写旧键 aihot_theme_v1，与 v3 失同步。FAB 是三态唯一入口。 */
-#themeToggle{display:none!important}
-/* 🔴 2026-10-20 任务B/C：小文字抬升（11px → 12px，WCAG AA 建议值，全站 390 页）
-   构成（39 页样本 55 处）：daily 页 .pill 来源胶囊 38 / mp 页正文 .tag 小标签 16 / bookmarks .foot 1
-   页面自带 <style> 里 .pill/.tag 为 11px，注入层 !important 统一覆盖。 */
-.pill,.tag,.foot{font-size:12px!important}
-/* 🔴 2026-10-20 任务B/C：小点击区热区补齐（44×44，密集 chips 40px 折中，全站 245 页）
-   构成（39 页样本 157 处）：
-   ① .top a   section/topic/mp 页顶导 24px → 44px（竖排 3 个，非密集）
-   ② .nav a   section 页主题 chips 29px → 40px（横排 12 个密集 → 折中）
-   ③ .list li a  topic 页全量列表：li padding 清零改由 A padding 撑，
-      A 热区 25px → 45px，文字垂直位置不变（原 li padding 10px = 新 A padding 10px）
-   ④ .thread li a  topic 页主线阅读 inline 21px → padding 热区 45px（inline padding 不占布局）
-   ⑤ .v2-related li a  日报/周报/deep 同主题推荐 26px → 44px（同 ③ 手法） */
-.top a{min-height:44px;display:inline-flex;align-items:center}
-.nav a{min-height:40px;display:flex;align-items:center}
-.list li{padding-top:0!important;padding-bottom:0!important}
-.list li a{padding-top:10px;padding-bottom:10px}
-.thread li a{padding-top:12px;padding-bottom:12px}
-.v2-related li{padding-top:0!important;padding-bottom:0!important}
-.v2-related li a{padding-top:11px;padding-bottom:11px}
-/* 2026-10-20 任务B/C 二轮：老文章页与报告页内联 11px 小字（栏目标签/时间戳/点赞在看转发/序号/表格小字）
-   全站 #334 方针「字号 ≥12px」收尾；属性选择器 + !important 覆盖元素内联 style。
-   实测：1237 页均有注入，仅影响带该内联的元素（无内联者不命中）。 */
-[style*="font-size:11px"],[style*="font-size: 11px"]{font-size:12px!important}
-/* 2026-10-20 任务B/C 终极兜底：code/kbd/samp/.tagx 一律 12px!important
-   原因：各页 code 规则用 .75~.86em/.rem 相对单位，在 12.5-16px 父级下
-   算出 10.3-13.8px 不等，逐页 patch 整不干净；注入层一条统一（重注入不丢）。
-   特异性：(0,1,0)+!important 覆盖页面 .xx code(0,1,1) 与无特异性内联。 */
-code,kbd,samp,.tagx{font-size:12px!important}
-/* 2026-10-20 任务B/C 热区兜底（从页级 patch 固化为注入层，重注入必带、永不失丢）
-   静态老报告页目录导航与复制按钮实测 24-37px。选择器均为结构特定类
-   （仅老报告页出现），!important 覆盖页面自有规则。 */
-.side nav a,.toc a,.mnav a,.sidebar nav a,.sidebar li.sub a.sub,.stat .s{min-height:45px!important;display:flex!important;align-items:center!important}
-.cb-copy{min-height:45px!important;display:inline-flex!important;align-items:center!important;padding:0 14px!important}
-/* 2026-10-20 深色表格兜底：上游同步页（含 01-13 老页）的斑马纹
-   tr:nth-child td{background:#f6f6f6} 在深色下呈白底；DARKFIX 的 JS rgb 解析
-   对部分页未命中，故在注入层用 CSS 统一兜底（仅 dark）。 */
-html[data-theme="dark"] table td,html[data-theme="dark"] table th{
-  background-color:#171c22!important;color:#e8ecf1!important;border-bottom-color:#2a3038!important}
-/* weekly 统计条目补充说明 .stat .s（实测 11.5px，仅 weekly/bookmarks/hodl-or-fold 等少数页有 .stat 容器） */
-.stat .s{font-size:12px!important}
-/* 老页 v2-related 短标题链接行高 21px + padding 22 = 43px，差 1px → min-height 兜底 */
-.v2-related li a{min-height:44px;display:flex;align-items:center}
-/* 中性刊物色板 · 深（默认） */
-:root{--bg:#101418;--bg2:#15191f;--bg3:#1a2027;--card:#171c22;--card-2:#1c222a;
---border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);
---text:#e8ecf1;--text2:#98a3b1;--text3:#6f7a88;
---accent:#4f8cff;--primary:#4f8cff;--primary2:#8b5cf6;--primary-dark:#2563eb;
---chip-bg:rgba(255,255,255,.06);--chip-ink:#98a3b1;--pill-bg:rgba(255,255,255,.05);--pill-ink:#98a3b1;
---code-bg:#1a2027;--code-text:#e8ecf1;
---danger:#f26d6d;--success:#34d399;--info:#22d3ee;
---gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#22d3ee;
---shadow:0 8px 24px rgba(0,0,0,.35)}
-/* 浅 */
-html[data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#e6e9ee;--card:#ffffff;--card-2:#fbfcfe;
---border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);
---text:#14181d;--text2:#5b6472;--text3:#8a929c;
---accent:#1d4ed8;--primary:#1d4ed8;--primary2:#8b5cf6;--primary-dark:#1d4ed8;
---chip-bg:rgba(0,0,0,.05);--chip-ink:#5b6472;--pill-bg:rgba(0,0,0,.04);--pill-ink:#5b6472;
---code-bg:#f1f3f6;--code-text:#14181d;
---danger:#d23f3f;--success:#0b7a54;--info:#0c7d8a;
---gradient1:#3b82f6;--gradient2:#8b5cf6;--gradient3:#0ea5b7;
---shadow:0 8px 24px rgba(0,0,0,.06)}
-/* B 类硬编码页兜底（仅颜色，不动布局） */
-html[data-theme] body{background:var(--bg);color:var(--text)}
-html[data-theme] h1,html[data-theme] h2,html[data-theme] h3,html[data-theme] h4{color:var(--text)}
-html[data-theme] a{color:var(--accent)}
-html[data-theme] .card,html[data-theme] .card-body{background:var(--card);border-color:var(--border)}
-html[data-theme] code,html[data-theme] pre{background:var(--code-bg);color:var(--code-text)}
-html[data-theme] blockquote{background:var(--bg2);border-left-color:var(--accent)}
-/* 悬浮切换钮 */
-#v2-theme-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);
-width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);cursor:pointer;z-index:9999;
-background:color-mix(in srgb,var(--card) 88%,transparent);color:var(--text);font-size:18px;line-height:1;
-box-shadow:var(--shadow);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#v2-theme-fab:hover{transform:translateY(-2px)}
-/* 返回首页浮钮（优化项3：子页返回入口） */
-#v2-home-fab{position:fixed;right:calc(env(safe-area-inset-right) + 68px);bottom:calc(env(safe-area-inset-bottom) + 16px);
-width:44px;height:44px;border-radius:50%;border:1px solid var(--border-strong);z-index:9999;display:flex;
-align-items:center;justify-content:center;text-decoration:none;font-size:17px;color:var(--text);
-background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
--webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#v2-home-fab:hover{transform:translateY(-2px)}
-/* === 返回入口可发现性修复（2026-10-09）===
-   根因：返回浮钮原本是纯符号 ⌂，且与主题按钮并排在右下角，用户找不到。
-   修复：① 浮钮改为「← 返回」胶囊（文字+符号），触摸目标≥44px；
-        ② ≥720px 视口隐藏浮钮，改用顶部固定返回栏（长文页最熟悉的位置）。 */
-#v2-home-fab{gap:5px;padding:0 14px;width:auto;min-width:44px;
-font-family:var(--font,inherit)}
-.v2-fab-ico{font-size:17px;line-height:1}
-.v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
-@media (max-width:719px){.v2-fab-txt{display:none}
-#v2-home-fab{width:44px;padding:0;justify-content:center}}
-/* 顶部返回栏 */
-.v2-topbar{position:fixed;top:0;left:0;right:0;z-index:9998;display:none;
-align-items:center;gap:10px;height:42px;padding:0 14px;
-background:color-mix(in srgb,var(--bg) 88%,transparent);
-border-bottom:1px solid var(--border,rgba(128,128,128,.2));
--webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-font-size:13px;box-sizing:border-box}
-.v2-topbar-back{display:inline-flex;align-items:center;gap:5px;
-padding:5px 10px;border-radius:8px;text-decoration:none;
-color:var(--text);font-weight:600;min-height:32px}
-.v2-topbar-back:hover{background:var(--card)}
-.v2-topbar-ico{font-size:16px;line-height:1}
-.v2-topbar-txt{white-space:nowrap}
-.v2-topbar-brand{margin-left:auto;color:var(--text3,var(--text));
-font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* ≥720px 显示顶部栏并隐藏右下角浮钮；<720px 反之（手机避免手势区冲突） */
-@media (min-width:720px){
-  /* 顶部返回栏已移除（2026-10-11），不再需要下移正文。
-     #v2-home-fab 现在桌面端也显示，位于右下角 style-fab 左侧。 */
-}
-@media (max-width:719px){.v2-topbar{display:none!important}}
-/*v2mobile-subpages*/
-/* ===== 移动端适配（iPhone 16 Pro Max 430x932）===== */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{max-width:100%;overflow-x:clip}
-body{-webkit-text-size-adjust:100%}
-img,video,svg,canvas,iframe{max-width:100%!important;height:auto}
-img[width]{width:100%!important}
-
-/* 顶部安全区（Pro Max 59px，非全屏为 0）+ 底部 Home Indicator 34px */
-body{padding-top:env(safe-area-inset-top);
-  padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-
-/* B7 修复（2026-10-18）：sticky 元素避让刘海（Pro Max Dynamic Island） */
-.v2-topbar,.sticky-nav,nav.sticky{top:env(safe-area-inset-top);
-  padding-top:env(safe-area-inset-top)}
-[id]{scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
-
-/* 677px 微信固定宽度 -> 响应式 */
-section[max-width],section[style*="max-width:677px"]{max-width:100%!important}
-section[max-width="677px"]{max-width:100%!important}
-section[style*="677px"]{max-width:100%!important}
-
-/* B5 修复（2026-10-18）：代码块允许横滚而非强制折行（pre-wrap 与 overflow-x 互斥二选一） */
-pre{white-space:pre!important;overflow-x:auto!important;
-  -webkit-overflow-scrolling:touch;word-break:normal!important;
-  overflow-wrap:normal!important;max-width:100%!important}
-code{overflow-wrap:anywhere}
-@media (max-width:719px){pre{font-size:12px}}
-table{max-width:100%!important;width:100%!important;border-collapse:collapse}
-@media (max-width:719px){
-  table:not(.table-wrap table){display:table!important;width:100%!important;
-    max-width:100%!important;table-layout:fixed;overflow-x:visible!important}
-  table:not(.table-wrap table) th,
-  table:not(.table-wrap table) td{white-space:normal!important;
-    word-break:break-word;overflow-wrap:anywhere;vertical-align:top}
-}
-
-/* ===== B8 修复（2026-10-20）：移动端正文布局溢出 =====
-   成因：① 页面自带 grid-template-columns:1fr 在窄屏被内容撑开
-        （1fr 隐含 minmax(auto,1fr)，子项 min-content 撑破轨道）；
-        ② 页面自带 table{min-width:460px} 强制超出视图；
-        ③ 行内长串（URL / 标记）无断点。
-   后果：html,body{overflow-x:clip} 把超出部分裁掉，用户**无法滚动触达**（比横向滚动更严重）。
-   52 页审计中 overs 项 100% 由此产生。 */
-@media (max-width:719px){
-  .wrap,.layout,.container,.dev-grid,
-  [class$="-grid"],[class^="grid-"],[class*="-grid "],
-  [style*="display:grid"],[style*="display: grid"]{
-    grid-template-columns:minmax(0,1fr)!important}
-  .wrap>*,.layout>*,.container>*,.dev-grid>*{min-width:0!important}
-}
-@media (max-width:719px){
-  table{min-width:0!important;table-layout:fixed!important;
-    width:100%!important;max-width:100%!important}
-  table th,table td{white-space:normal!important;
-    word-break:break-word!important;overflow-wrap:anywhere!important}
-}
-@media (max-width:719px){
-  code:not(pre code){white-space:normal!important;
-    overflow-wrap:anywhere!important;word-break:break-all!important}
-  label.txt,label.txt code,li>strong,span.tagx,
-  span.topo-bus-txt,span.tag.src,span.tag{
-    white-space:normal!important;overflow-wrap:anywhere!important;
-    word-break:break-word!important;max-width:100%!important}
-}
-
-/* ===== B9 修复（2026-10-20）：移动端触控热区 >= 44x44（WCAG 2.5.5）=====
-   实测 118 处不达标，集中在目录 / 案例卡 / 顶栏 / 返回栏 / 筛选控件。
-   注意：正文流内行内链接按既定铁律豁免（撑 44px 会破坏排版），此处只列真实控件。 */
-@media (max-width:719px){
-  .toc-inner a,.toc-item,.case-card a.case-link,.topbar-links a,
-  header nav a,.topbar nav a,.back-bar a,.site-bar a,.mnav a{
-    min-height:44px!important;min-width:44px!important;
-    display:flex!important;align-items:center!important;
-    justify-content:center!important;box-sizing:border-box!important}
-  select,input#searchInput,button#sortReset,#lb-view-btn{
-    min-height:44px!important;box-sizing:border-box!important}
-  .betctl button,#botInner button,.song-picker button,#song-picker button{
-    min-height:44px!important;min-width:44px!important;
-    box-sizing:border-box!important}
-  a.brand,header .brand,.topbar .brand{min-height:44px!important;box-sizing:border-box!important}
-  span.tag.src>a,span.tag>a,.tag a{
-    min-height:44px!important;min-width:44px!important;
-    display:inline-block!important;line-height:44px!important;
-    vertical-align:middle!important;box-sizing:border-box!important}
-}
-
-/* ===== B10 修复（2026-10-20）：字号下限 + 勾选框尺寸 =====
-   small（<12px）残留：td.dname>small、code>sub（真实问题）。
-   svg>text 图表标注随 viewBox 缩放，属审计判据外，不修。 */
-@media (max-width:719px){
-  td.dname small,code sub,small{font-size:12px!important}
-  .checklist li input[type="checkbox"]{width:22px!important;height:22px!important}
-}
-
-/* ===== B11 修复（2026-10-20）：表单控件触控热区 =====
-   实测 input[type=search/number] 仅 33-36px 高、button 37px 高。
-   复选框/单选框豁免（热区由关联 label 提供）。 */
-@media (max-width:719px){
-  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-  select,textarea{
-    min-height:44px!important;box-sizing:border-box!important}
-  button{min-height:44px!important;box-sizing:border-box!important}
-}
-
-/* ===== B12 修复（2026-10-20）：网格溢出运行时自愈 =====
-   问题：各页自建网格容器类名千变万化（.kpis/.columns/.facts/.dev-grid...），
-        静态选择器永远追不上 —— B8 覆盖到 .dev-grid，漏了 .kpis/.columns/.facts。
-        且 grid-template-columns:1fr 隐含 minmax(auto,1fr)，子项 min-content 会撑破轨道，
-        被 html,body{overflow-x:clip} 裁掉后用户无法触达（比横滚更严重）。
-   方案：改为运行时检测（GRIDFIX）—— 扫描所有 display:grid 容器，比较子项最小需求宽度
-        与容器可用宽度，超出的打 data-v2gf="1"，由下方 CSS 强制单列。
-        **新增页面无需改 CSS**，一次修复覆盖全站与未来内容。
-   与既有「深色浅底兜底」同思路：静态规则 + JS computed 兜底。 */
-@media (max-width:719px){
-  [data-v2gf="1"]{grid-template-columns:minmax(0,1fr)!important;
-    max-width:100%!important;overflow-x:visible!important}
-  [data-v2gf="1"]>*{min-width:0!important;max-width:100%!important}
-}
-
-/* ===== B13 修复（2026-10-20）：无 JS 环境下的网格兜底（纯 CSS）=====
-   场景：mp-20260917-pc-healthcheck / mp-20261012-coremark-bench 两页自带
-         <meta http-equiv="Content-Security-Policy" content="script-src 'none'">
-         -> 注入层所有内联脚本（READ / DARKFIX / GRIDFIX）全部被 CSP 拦截，
-            GRIDFIX 运行时自愈在这两页永久失效。
-   定位：这是页面作者的有意安全设计（自包含离线报告页），不应篡改其 CSP。
-   方案：GRIDFIX 仍是全站主力（覆盖未知类名）；此处对这 2 页的已知网格类
-         补纯 CSS 单列规则，保证「无 JS」页面也有基本保障。
-   同时覆盖常见通用网格类名（.kpi-grid/.grid-2/.grid-3/.grid-4），
-   这些类名在多页复现，纯 CSS 兜底对它们同样有效且零风险。 */
-@media (max-width:719px){
-  /* coremark-bench：.kpis/.columns/.facts 网格 + 43px 大字号数字 */
-  .kpis,.columns,.facts,.verdict-grid,.actions{
-    grid-template-columns:minmax(0,1fr)!important}
-  .kpis>*,.columns>*,.facts>*,.verdict-grid>*,.actions>*{
-    min-width:0!important;max-width:100%!important}
-  .metric{font-size:32px!important;letter-spacing:-1px!important}
-  .metric em{font-size:13px!important;margin-left:4px!important}
-  .fact strong{font-size:17px!important}
-  /* pc-healthcheck：KPI / 栅格类 */
-  .kpi-grid,.grid-2,.grid-3,.grid-4{
-    grid-template-columns:minmax(0,1fr)!important}
-  .kpi-grid>*,.grid-2>*,.grid-3>*,.grid-4>*{
-    min-width:0!important;max-width:100%!important}
-  /* 长串断行兜底 */
-  .metric,.fact strong,.fact p,.kpis em{
-    overflow-wrap:anywhere!important;word-break:break-word!important}
-}
-
-/* ===== 深色模式：强制对齐主站（用户裁决）=====
-   子页内联 style="color:#333333" / style="background:#ffffff" 优先级 1000，
-   普通 CSS 选择器无法压过，必须 !important。 */
-html[data-theme="dark"] body{background:#101418!important;color:#e8ecf1}
-/* B3 修复（2026-10-18）：只对明确容器覆盖，保留页面语义色（错/对卡、提示块、标签）
-   —— 无差别压平正文树摧毁 .cmp-wrong/.cmp-right/.flag-* 等语义编码 */
-html[data-theme="dark"] body .card,
-html[data-theme="dark"] body .panel,
-html[data-theme="dark"] body .step,
-html[data-theme="dark"] body .scene,
-html[data-theme="dark"] body .dict-item,
-html[data-theme="dark"] body .card-block,
-html[data-theme="dark"] body .cmp-box,
-html[data-theme="dark"] body .callout{
-  background:#171c22;border-color:rgba(255,255,255,.09)}
-
-/* 次级文本 / 弱化文字 */
-html[data-theme="dark"] body span[style*="color:#8"],
-html[data-theme="dark"] body span[style*="color:#9"],
-html[data-theme="dark"] body span[style*="color:#a"],
-html[data-theme="dark"] body p[style*="color:#8"],
-html[data-theme="dark"] body p[style*="color:#9"]{color:#98a3b1!important}
-
-/* 强调色：链接 / 主题色文字 */
-html[data-theme="dark"] body a{color:#4f8cff!important}
-html[data-theme="dark"] body span[style*="color:#0"],
-html[data-theme="dark"] body span[style*="color:#1"],
-html[data-theme="dark"] body span[style*="color:#2"],
-html[data-theme="dark"] body span[style*="color:#3"]{color:#4f8cff!important}
-
-/* 渐变条 / 彩色横条：背景保留深色化，文字必须白字 */
-/* B4 修复（2026-10-18）：渐变保留色相，只用 brightness 深色化；选择器不限 section */
-html[data-theme="dark"] body [style*="linear-gradient"]{
-  filter:brightness(.72) saturate(1.1)}
-html[data-theme="dark"] body [style*="linear-gradient"] p,
-html[data-theme="dark"] body [style*="linear-gradient"] span,
-html[data-theme="dark"] body [style*="linear-gradient"] a{
-  color:rgba(255,255,255,.94)!important}
-
-/* 浅色底块（目录、引用等）在深色下改为深色底 */
-html[data-theme="dark"] body section[style*="background:#f"],
-html[data-theme="dark"] body section[style*="background-color:#f"],
-html[data-theme="dark"] body div[style*="background:#f"],
-html[data-theme="dark"] body p[style*="background:#f"]{
-  background-color:#1a2027!important;
-  border-color:rgba(255,255,255,.09)!important}
-
-/* 代码块（子页常内联深灰底 + 白字） */
-html[data-theme="dark"] body code,
-html[data-theme="dark"] body pre{
-  background-color:#1a2027!important;
-  color:#e8ecf1!important}
-
-/* ===== 浅色模式：确认内联白底不被误伤 ===== */
-html[data-theme="light"] body{background:#f7f8fa!important}
-/* ===== WCAG-A11Y 专题报告板块对比度修复 2026-09-27 =====
-   正文>=4.5:1 大字>=3:1 映射取站点自身令牌 */
-html[data-theme="dark"] body strong,html[data-theme="dark"] body b,
-html[data-theme="dark"] body em,html[data-theme="dark"] body i,
-html[data-theme="dark"] body u,html[data-theme="dark"] body small,
-html[data-theme="dark"] body sub,html[data-theme="dark"] body sup{
-  color:color-mix(in srgb, currentColor 50%, #fff)}
-html[data-theme="dark"] body span[style*="background:#f"],
-html[data-theme="dark"] body li[style*="background:#f"],
-html[data-theme="dark"] body td[style*="background:#f"],
-html[data-theme="dark"] body th[style*="background:#f"],
-html[data-theme="dark"] body blockquote[style*="background:#f"],
-html[data-theme="dark"] body figure[style*="background:#f"],
-html[data-theme="dark"] body aside[style*="background:#f"]{
-  background-color:#1a2027!important}
-html[data-theme="dark"] body *[style*="background:#07c160"],
-html[data-theme="dark"] body *[style*="background:#07C160"],
-html[data-theme="dark"] body *[style*="background:#10c469"]{
-  background-color:#0b7a54!important}
-html[data-theme="light"] body *[style*="color:#07c160"],
-html[data-theme="light"] body *[style*="color:#10c469"]{color:#0b7a54!important}
-html[data-theme="light"] body *[style*="background:#07c160"],
-html[data-theme="light"] body *[style*="background-color:#07c160"],
-html[data-theme="light"] body *[style*="background:#10c469"]{
-  background-color:#0b7a54!important}
-html[data-theme="light"] body *[style*="color:#e4393c"]{color:#c81e1e!important}
-html[data-theme="light"] body *[style*="color:#16a34a"]{color:#15803d!important}
-html[data-theme="light"] body *[style*="color:#1e7e34"]{color:#155724!important}
-html[data-theme="light"] body *[style*="color:#888888"],
-html[data-theme="light"] body *[style*="color:#888"],
-html[data-theme="light"] body *[style*="color:#8e8e93"]{color:#5b6472!important}
-html[data-theme="light"] body *[style*="color:#e6a23c"]{color:#7a5b00!important}
-
-
-/* ---- 主题风格层（子页命名空间，由 tools/gen_theme_layer.py 生成）---- */
-html[data-style="tech"][data-theme="dark"]{--bg:#101418;--bg2:#15191f;--bg3:#171c22;--card:#171c22;--card-2:#1c222a;--border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);--text:#e8ecf1;--text2:#98a3b1;--text3:#7d8899;--accent:#4f8cff;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#252a2f;--chip-ink:#a8b3c0;--pill-bg:#1f242a;--pill-ink:#a8b3c0;--code-bg:#1a2027;--code-text:#e8ecf1;--danger:#f26d6d;--success:#34d399;--info:#22d3ee;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#22d3ee;--shadow:0 16px 40px rgba(0,0,0,.45)}
-html[data-style="tech"][data-theme="dark"] .v2-topbar{border-bottom-color:#3c4045}
-html[data-style="tech"][data-theme="light"]{--bg:#f7f8fa;--bg2:#eef0f3;--bg3:#ffffff;--card:#ffffff;--card-2:#fbfcfe;--border:rgba(0,0,0,.08);--border-strong:rgba(0,0,0,.15);--text:#14181d;--text2:#5b6472;--text3:#666f7d;--accent:#1d4ed8;--primary:#2563eb;--primary2:#7c3aed;--primary-dark:#2563eb;--chip-bg:#f2f2f2;--chip-ink:#4e5764;--pill-bg:#f6f6f6;--pill-ink:#4e5764;--code-bg:#f1f3f6;--code-text:#14181d;--danger:#b52b2b;--success:#0b7a54;--info:#075e69;--gradient1:#2563eb;--gradient2:#7c3aed;--gradient3:#075e69;--shadow:0 16px 40px rgba(0,0,0,.18)}
-html[data-style="tech"][data-theme="light"] .v2-topbar{border-bottom-color:#d9d9d9}
-html[data-style="minimal"][data-theme="dark"]{--bg:#0a0b0c;--bg2:#101113;--bg3:#131517;--card:#131517;--card-2:#191b1e;--border:rgba(255,255,255,.13);--border-strong:rgba(255,255,255,.30);--text:#f4f5f7;--text2:#adb3bd;--text3:#8b929d;--accent:#8fb3ea;--primary:#e6e9ee;--primary2:#b8bfc9;--primary-dark:#e6e9ee;--chip-bg:#26282a;--chip-ink:#b6bcc6;--pill-bg:#1e2021;--pill-ink:#b6bcc6;--code-bg:#191b1e;--code-text:#f4f5f7;--danger:#e08e8e;--success:#8dc9a8;--info:#8fb8cf;--gradient1:#e6e9ee;--gradient2:#b8bfc9;--gradient3:#8fb8cf;--shadow:0 14px 34px rgba(0,0,0,.5)}
-html[data-style="minimal"][data-theme="dark"] .v2-topbar{border-bottom-color:#5a5b5d}
-html[data-style="minimal"][data-theme="light"]{--bg:#ffffff;--bg2:#f4f5f6;--bg3:#ffffff;--card:#ffffff;--card-2:#fafbfc;--border:rgba(0,0,0,.13);--border-strong:rgba(0,0,0,.30);--text:#0d0f11;--text2:#4b5158;--text3:#63696f;--accent:#0b5cad;--primary:#17191c;--primary2:#454b52;--primary-dark:#17191c;--chip-bg:#ededed;--chip-ink:#454b52;--pill-bg:#f5f5f5;--pill-ink:#454b52;--code-bg:#f1f2f4;--code-text:#0d0f11;--danger:#a92d26;--success:#0c6b48;--info:#0a6572;--gradient1:#17191c;--gradient2:#454b52;--gradient3:#0a6572;--shadow:0 14px 34px rgba(0,0,0,.14)}
-html[data-style="minimal"][data-theme="light"] .v2-topbar{border-bottom-color:#b2b2b2}
-html[data-style="warm"][data-theme="dark"]{--bg:#16120f;--bg2:#1c1713;--bg3:#211a15;--card:#211a15;--card-2:#292118;--border:rgba(255,228,196,.13);--border-strong:rgba(255,228,196,.30);--text:#f7ece0;--text2:#c9b49c;--text3:#a28d74;--accent:#f0a860;--primary:#f0a860;--primary2:#d97a34;--primary-dark:#f0a860;--chip-bg:#352c25;--chip-ink:#d3bfa6;--pill-bg:#2c241e;--pill-ink:#d3bfa6;--code-bg:#241c16;--code-text:#f7ece0;--danger:#e2705f;--success:#9ec97e;--info:#7fb6a8;--gradient1:#f0a860;--gradient2:#d97a34;--gradient3:#7fb6a8;--shadow:0 16px 40px rgba(40,24,10,.5)}
-html[data-style="warm"][data-theme="dark"] .v2-topbar{border-bottom-color:#64574a}
-html[data-style="warm"][data-theme="light"]{--bg:#fbf5ec;--bg2:#f4ead9;--bg3:#fffdf8;--card:#fffdf8;--card-2:#fdf7ee;--border:rgba(90,58,26,.14);--border-strong:rgba(90,58,26,.28);--text:#2b211a;--text2:#6b5847;--text3:#7d6653;--accent:#a04d10;--primary:#a04d10;--primary2:#8a3a1e;--primary-dark:#a04d10;--chip-bg:#f0ebe4;--chip-ink:#5d4c3c;--pill-bg:#f7f3ed;--pill-ink:#5d4c3c;--code-bg:#f0e6d6;--code-text:#2b211a;--danger:#b33424;--success:#356a26;--info:#0f6f63;--gradient1:#a04d10;--gradient2:#8a3a1e;--gradient3:#0f6f63;--shadow:0 18px 44px rgba(120,80,40,.22)}
-html[data-style="warm"][data-theme="light"] .v2-topbar{border-bottom-color:#d1c6ba}
-html[data-style="pro"][data-theme="dark"]{--bg:#0f1420;--bg2:#131a28;--bg3:#151c2b;--card:#151c2b;--card-2:#1c2536;--border:rgba(150,180,255,.12);--border-strong:rgba(150,180,255,.28);--text:#dfe6f2;--text2:#9aa7bd;--text3:#7e8ca3;--accent:#6ea8fe;--primary:#7aa2f7;--primary2:#4fd1c5;--primary-dark:#7aa2f7;--chip-bg:#1e283e;--chip-ink:#a7b4c9;--pill-bg:#1a2336;--pill-ink:#a7b4c9;--code-bg:#111826;--code-text:#dfe6f2;--danger:#f07178;--success:#56d364;--info:#4fd1c5;--gradient1:#7aa2f7;--gradient2:#4fd1c5;--gradient3:#4fd1c5;--shadow:0 16px 40px rgba(3,7,18,.6)}
-html[data-style="pro"][data-theme="dark"] .v2-topbar{border-bottom-color:#394766}
-html[data-style="pro"][data-theme="light"]{--bg:#f2f4f8;--bg2:#e6eaf1;--bg3:#ffffff;--card:#ffffff;--card-2:#f7f9fc;--border:rgba(15,26,43,.12);--border-strong:rgba(15,26,43,.26);--text:#0f1a2b;--text2:#4d5a70;--text3:#5f6b7f;--accent:#0f62fe;--primary:#0f62fe;--primary2:#006d6e;--primary-dark:#0f62fe;--chip-bg:#e9eaec;--chip-ink:#43505f;--pill-bg:#f3f4f4;--pill-ink:#43505f;--code-bg:#eef1f6;--code-text:#0f1a2b;--danger:#c1322a;--success:#0f7a52;--info:#0072a3;--gradient1:#0f62fe;--gradient2:#006d6e;--gradient3:#0072a3;--shadow:0 16px 40px rgba(7,17,33,.16)}
-html[data-style="pro"][data-theme="light"] .v2-topbar{border-bottom-color:#c1c3c8}
-
-/* ---- 子页风格切换入口（桌面并进顶部返回栏 / 移动端右下胶囊）---- */
-.v2-topbar-style{display:inline-flex;align-items:center;gap:5px;margin-left:6px;
-padding:5px 10px;border-radius:8px;border:1px solid var(--border-strong);
-background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:600;
-cursor:pointer;min-height:32px;white-space:nowrap}
-.v2-topbar-style:hover{background:var(--card)}
-.v2-topbar-style .v2-fab-txt{font-size:12px;font-weight:600;line-height:1}
-#v2-style-fab{position:fixed;right:calc(env(safe-area-inset-right) + 16px);
-bottom:calc(env(safe-area-inset-bottom) + 68px);z-index:9999;display:inline-flex;
-align-items:center;justify-content:center;gap:5px;padding:0 14px;width:auto;
-min-width:44px;height:44px;border-radius:22px;border:1px solid var(--border-strong);
-color:var(--text);font:inherit;font-size:13px;cursor:pointer;
-background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);
--webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#v2-style-fab:hover{transform:translateY(-2px)}
-#v2-style-fab .v2-fab-txt{font-size:13px;font-weight:600;line-height:1}
-/* #460-7：基态已 display:inline-flex，全端显示浮钮（topbar 已于 2026-10-11 移除） */
-
-@media print{.v2-topbar-style,#v2-style-fab{display:none!important}}
-
-/* ---- 移动端专项（MOBILE-POLISH-SUBPAGES，2026-10-10）----
-   ⚠️ 本块必须写在生成器里，不能手改 patch_subpages_theme.py 的 STYLE_LAYER ——
-      write_patch() 用 re.S 整体替换该常量，手改会被下次生成抹掉。
-   实测（真实浏览器 320/375/390/414/430 五档）：
-     · #v2-style-fab 只有 22×21，远不到 44×44
-       根因：按钮内容是两个 span（emoji + 文字标签），paint() 在无标签时
-       把 .v2-fab-txt 留空 → flex 容器无内容撑开，且 height:44px 被
-       「内容为空 + 无 min-height 兜底」压回内容高度。
-       修法：min-height + flex-shrink:0 + 固定图标尺寸，三者齐备才不塌。
-     · 注入层出现 11.5px 字号，移动端正文不低于 12px。*/
-@media (max-width:900px){
-  #v2-style-fab,#v2-theme-fab,#v2-home-fab{
-    /* ⚠️ 这三个必须 !important：内容页自带内联 <style> 里有
-       `#v2-style-fab{...}` 之类更高优先级或后写入的规则，
-       实测不加时按钮只有 22×21（内容塌陷，非 CSS 缺陷而是 flex 无内容撑开）。
-       min-height 与固定 icon 尺寸齐备才不塌。 */
-    min-width:44px!important;min-height:44px!important;height:44px!important;
-    width:auto;box-sizing:border-box;flex-shrink:0;
-    align-items:center;justify-content:center}
-  #v2-style-fab{width:44px!important;padding:0!important}
-  #v2-style-fab .v2-fab-txt{display:none!important}
-  #v2-style-fab span[aria-hidden]{font-size:16px!important;line-height:1!important;display:block!important}
-  .v2-topbar-style{min-height:44px;padding:0 14px;font-size:13px}
-  #v2-topbar,.v2-topbar a,.v2-topbar button{font-size:12px}
-  .v2-fab-txt{font-size:12px}
-  /* 子页表格与代码：移动端字号下限 12px。
-     ⚠️ 必须 !important —— 内容页（server-diy/*.html 等）大量使用
-     **内联 style 属性**（style="font-size:11.5px"），
-     内联样式特异性高于任何选择器，不加 !important 一律盖不住。
-     实测：11.5px 的表格数字与结论短句在 320px 上已难辨认。 */
-  /* B2 修复（2026-10-18）：收窄到表格/代码类，不再压平正文 p/li */
-  table:not(.table-wrap table) td,
-  table:not(.table-wrap table) th,
-  .mono,.kpi .k,.kpi .d,.badge,.sub,.k,.d{font-size:12px}
-  /* 表格移动端兜底：不破坏布局，只限制宽度（2026-10-18 B1 修复：display:block 使 table-layout:fixed 失效） */
-  table{max-width:100%!important;width:100%!important;border-collapse:collapse}
-}
-
-/*v2-dark-legacy-ctrl*/ /* 深色模式：页面自带的浅色控件需跟随主题。
-   全站逐页审计发现 1200+ 页共性问题 —— 旧日报页自带 .theme-toggle（硬编码
-   background:#fff，深色下白底刺眼），以及风格切换钮 .v2-style-fab 底色偏浅。
-   子页变量是 --card/--text/--border-strong（不是 --v2-*），见子页注入三铁律。 */
-html[data-theme="dark"] .theme-toggle{background:var(--card,#171c22)!important;
-  color:var(--text,#e8ecf1)!important;border-color:var(--border-strong,rgba(255,255,255,.16))!important}
-html[data-theme="dark"] .v2-style-fab{background:var(--card,#171c22)!important;
-  color:var(--text,#e8ecf1)!important}
-@media (max-width:640px){
-  .theme-toggle{width:44px!important;height:44px!important}
-}
-
-/*v2-dark-bg-override*/ /* 深色模式：内联硬编码浅色背景兜底（第二版）。
-   全站逐页审计（1228 页）发现 1168 页在深色模式下有浅色背景（95%）。
-   ⚠️ 第一版写的是 [style*="background:#fff"]，只命中 background: 简写，
-      漏掉 background-color: 写法 —— dating-guide 的 1086 处一处没变。
-      属性选择器是子串匹配，直接匹配颜色值能覆盖所有写法
-      （background / background-color / border-color 都能命中）。
-      副作用可控：白字元素被改深底后仍是白字，依然可读。 */
-html[data-theme="dark"] [style*="#fff"],
-html[data-theme="dark"] [style*="#ffffff"],
-html[data-theme="dark"] [style*="white"],
-html[data-theme="dark"] [style*="rgb(255"],
-html[data-theme="dark"] [style*="#f7f8fa"],
-html[data-theme="dark"] [style*="#fafafa"],
-html[data-theme="dark"] [style*="#f5f5f5"],
-html[data-theme="dark"] [style*="#f8f9fa"],
-html[data-theme="dark"] [style*="#fbfbfb"]{
-  background-color:var(--card,#171c22)!important;
-  color:var(--text,#e8ecf1)!important;
-}
-/* 浅色模式反向兜底：避免深色硬编码在浅色下变成黑底 */
-html[data-theme="light"] [style*="background:#101418"],
-html[data-theme="light"] [style*="background:#171c22"],
-html[data-theme="light"] [style*="background:#1a1a1a"]{
-  background-color:var(--card,#fff)!important;
-  color:var(--text,#14181d)!important;
-}
-</style>
 </head>
 <body><main style="display:contents">
 <script>
@@ -1145,18 +692,18 @@ window.addEventListener('error', e => {
 
 <!-- 顶部：标题 / 城市线路选择 / 图例 -->
 <header id="panel-title" class="panel">
-  <h1><span class="dot"></span>城市地铁 · 地下三维视图
+  <h1><span class="dot"></span>地铁与超级桥梁 · 三维视图
     <span class="h1-tools">
-      <button class="h1-btn" id="btn-share" title="分享当前视图">⤴</button>
-      <button class="h1-btn" id="btn-title-toggle" title="展开/收起详情">▾</button>
+      <button class="h1-btn" id="btn-share" title="分享当前视图" aria-label="分享当前视图">⤴</button>
+      <button class="h1-btn" id="btn-title-toggle" title="展开/收起详情" aria-label="展开或收起详情">▾</button>
     </span>
   </h1>
   <div class="sel-row">
-    <select id="sel-city" title="选择城市"></select>
-    <select id="sel-line" title="选择线路"></select>
+    <select id="sel-city" title="选择城市" aria-label="选择城市"></select>
+    <select id="sel-line" title="选择线路" aria-label="选择线路"></select>
   </div>
   <div class="search-row">
-    <input id="st-search" type="text" placeholder="🔍 搜索站点 / 线路 / 大桥" autocomplete="off" spellcheck="false">
+    <input id="st-search" type="text" placeholder="🔍 搜索站点 / 线路 / 大桥" aria-label="搜索站点、线路或大桥" autocomplete="off" spellcheck="false">
     <div id="search-drop"></div>
   </div>
   <div id="stat-line"></div>
@@ -1168,35 +715,54 @@ window.addEventListener('error', e => {
   <h2>视图控制</h2>
   <div class="ctrl-slider-row">
     <span>垂直夸张</span>
-    <input type="range" id="vscale" min="30" max="400" step="10" value="200">
+    <input type="range" id="vscale" min="30" max="400" step="10" value="200" aria-label="垂直夸张倍数">
     <span id="vscale-val">200×</span>
   </div>
   <div class="ctrl-slider-row" id="tl-row" style="display:none">
     <span id="tl-year">2026 年</span>
-    <input type="range" id="tl-slider" min="1969" max="2026" step="1" value="2026">
+    <input type="range" id="tl-slider" min="1969" max="2026" step="1" value="2026" aria-label="线路开通年份">
     <span id="tl-cnt"></span>
   </div>
-  <div class="btn-row">
-    <button class="btn" id="btn-depth-color">深度着色</button>
-    <button class="btn on" id="btn-labels">站点标注</button>
-    <button class="btn on" id="btn-strata">地层参考面</button>
-    <button class="btn on" id="btn-trains">🚆 列车</button>
-    <button class="btn" id="btn-timeline">⏱ 年代</button>
-    <button class="btn" id="btn-profile">📈 剖面</button>
-    <button class="btn" id="btn-compare">⚖ 对比</button>
-    <button class="btn" id="btn-layers">🗂 图层</button>
-    <button class="btn" id="btn-screenshot">📷 截图</button>
-    <button class="btn" id="btn-rec">🎬 录制</button>
-    <button class="btn" id="btn-deeptop">🏆 深度之最</button>
-    <button class="btn" id="btn-nation">🗺 全国</button>
-    <button class="btn" id="btn-glb">⬇ GLB</button>
-    <button class="btn" id="btn-fullscreen">⛶ 全屏</button>
-    <button class="btn" id="btn-ss">🔌 屏保</button>
-    <button class="btn" id="btn-annotate">📍 标注</button>
-    <button class="btn" id="btn-theme">☀ 浅色</button>
-    <button class="btn" id="btn-night">🌃 夜景</button>
-    <button class="btn" id="btn-reset">重置视角</button>
-    <button class="btn" id="btn-cruise">▶ 沿线巡航</button>
+  <div class="btn-group">
+    <div class="btn-group-title" id="grp-show">显示</div>
+    <div class="btn-row">
+      <button class="btn" id="btn-depth-color">深度着色</button>
+      <button class="btn on" id="btn-labels">站点标注</button>
+      <button class="btn" id="btn-strata">地层参考面</button>
+      <button class="btn on" id="btn-trains">🚆 列车</button>
+    </div>
+  </div>
+  <div class="btn-group">
+    <div class="btn-group-title" id="grp-analyze">分析</div>
+    <div class="btn-row">
+      <button class="btn" id="btn-timeline">⏱ 年代</button>
+      <button class="btn" id="btn-profile">📈 剖面</button>
+      <button class="btn" id="btn-compare">⚖ 对比</button>
+      <button class="btn" id="btn-deeptop">🏆 深度之最</button>
+    </div>
+  </div>
+  <div class="btn-group">
+    <div class="btn-group-title" id="grp-scene">场景</div>
+    <div class="btn-row">
+      <button class="btn" id="btn-nation">🗺 全国</button>
+      <button class="btn" id="btn-reset">重置视角</button>
+      <button class="btn" id="btn-cruise">▶ 沿线巡航</button>
+      <button class="btn" id="btn-ss">🔌 屏保</button>
+      <button class="btn" id="btn-fullscreen">⛶ 全屏</button>
+    </div>
+  </div>
+  <div class="btn-group">
+    <div class="btn-group-title" id="grp-tools">工具与外观</div>
+    <div class="btn-row">
+      <button class="btn" id="btn-list-open">☰ 站点列表</button>
+      <button class="btn" id="btn-layers">🗂 图层</button>
+      <button class="btn" id="btn-screenshot">📷 截图</button>
+      <button class="btn" id="btn-rec">🎬 录制</button>
+      <button class="btn" id="btn-glb">⬇ GLB</button>
+      <button class="btn" id="btn-annotate">📍 标注</button>
+      <button class="btn" id="btn-theme">☀ 浅色</button>
+      <button class="btn" id="btn-night">🌃 夜景</button>
+    </div>
   </div>
 </div>
 
@@ -1303,19 +869,19 @@ window.addEventListener('error', e => {
 <button id="btn-list-toggle" aria-label="展开或收起站点列表">站点</button>
 <button id="btn-ctrl-toggle">⚙ 视图</button>
 
-<div id="compass" title="罗盘：N=正北 · 点击回正北">
-  <div id="compass-rose">
+<div id="compass" title="罗盘：N=正北 · 点击回正北" role="button" tabindex="0" aria-label="罗盘：点击回到正北方向">
+  <div id="compass-rose" aria-hidden="true">
     <span class="dir n" style="transform:translate(-50%,-260%)">N</span>
     <span class="dir" style="transform:translate(-130%,-50%)">W</span>
     <span class="dir" style="transform:translate(30%,-50%)">E</span>
     <span class="dir" style="transform:translate(-50%,160%)">S</span>
     <div id="compass-needle"></div>
   </div>
-  <span class="deg" id="compass-deg">0°</span>
+  <span class="deg" id="compass-deg" aria-hidden="true">0°</span>
 </div>
 
 <div id="hint">拖拽旋转 · 滚轮缩放 · 点击站点/列车查看详情 · / 搜索 · R 复位 · T 列车 · 📷 截图 · ⛶ 全屏 · Esc 关闭面板</div>
-<div id="note"><b id="app-ver" style="color:var(--accent)">v2.5.1</b> · <span id="data-snapshot"></span> · <span id="note-text">车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap</span><br><span id="note-text2">线路走向与深度以官方资料为准</span></div>
+<div id="note"><b id="app-ver" style="color:var(--accent)">v2.6.0</b> · <span id="data-snapshot"></span> · <span id="note-text">车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap</span><br><span id="note-text2">线路走向与深度以官方资料为准</span></div>
 
 <div id="loading">
   <div class="spinner"></div>
@@ -58043,6 +57609,7 @@ window.__diag = () => ({
   sceneTheme: (() => { try { return __sceneTheme; } catch(_) { return null; } })(),
   scenePal: (() => { try { const P = SCENE_THEME[__sceneTheme]; return { tubeMix: P.tubeMix, gridOp: P.gridOp, fogD: P.fogD, ring: P.ring }; } catch(_) { return null; } })(),
   world: (() => { try { return world ? { lines: world.lines.length, size: Math.round(world.size), cam: [camera.position.x, camera.position.y, camera.position.z].map(v => Math.round(v)) } : null; } catch(_) { return null; } })(),
+  fog: (() => { try { return scene.fog ? { d: scene.fog.density, c: scene.fog.color.getHexString() } : null; } catch(_) { return null; } })(),
 });
 
 /* =====================================================================
@@ -58115,7 +57682,7 @@ const state = {
   focusLineId: '__all__',        // '__all__' 或线路 id
   depthColor: false,
   labels: true,
-  strata: true,
+  strata: false,
   selectedIdx: -1,
   focusIdx: -1,                  // 当前 focus 线路在线路数组中的下标
   trains: true,                 // 列车模拟
@@ -58205,21 +57772,38 @@ function shadeColor(css, f){
   return `rgb(${Math.round(((n >> 16) & 255) * f)},${Math.round(((n >> 8) & 255) * f)},${Math.round((n & 255) * f)})`;
 }
 
+function fitFont(ctx, text, weight, size, maxW){
+  // 长站名/桥名缩字号以适配 300px 画布，避免文字被裁切
+  let s = size;
+  ctx.font = `${weight} ${s}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  let w = ctx.measureText(text).width;
+  while (w > maxW && s > 13){
+    s -= 1;
+    ctx.font = `${weight} ${s}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    w = ctx.measureText(text).width;
+  }
+  return w;
+}
+
 function paintLabelSurface(ctx, W, H, main, sub, subColor, light){
   ctx.clearRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '600 30px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.lineWidth = 5; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(3,8,16,.85)';
-  ctx.strokeText(main, W / 2, 30);
-  ctx.fillStyle = light ? '#16283c' : '#f0f7ff';
-  ctx.fillText(main, W / 2, 30);
+  let w = 0;
+  if (main){
+    w = Math.max(w, fitFont(ctx, main, 600, 30, W - 16));
+    ctx.lineWidth = 5; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(3,8,16,.85)';
+    ctx.strokeText(main, W / 2, 30);
+    ctx.fillStyle = light ? '#16283c' : '#f0f7ff';
+    ctx.fillText(main, W / 2, 30);
+  }
   if (sub){
-    ctx.font = '500 22px "PingFang SC","Microsoft YaHei",sans-serif';
+    w = Math.max(w, fitFont(ctx, sub, 500, 22, W - 16));
     ctx.lineWidth = 4; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(3,8,16,.85)';
     ctx.strokeText(sub, W / 2, 66);
-    ctx.fillStyle = light ? shadeColor(subColor, 0.55) : subColor;
+    ctx.fillStyle = light ? shadeColor(subColor, 0.45) : subColor;
     ctx.fillText(sub, W / 2, 66);
   }
+  return w;
 }
 
 function makeLabel(main, sub, subColor){
@@ -58228,7 +57812,7 @@ function makeLabel(main, sub, subColor){
   cv.width = W*dpr; cv.height = H*dpr;
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  paintLabelSurface(ctx, W, H, main, sub, subColor, __sceneTheme === 'light');
+  const textW = paintLabelSurface(ctx, W, H, main, sub, subColor, __sceneTheme === 'light');
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -58236,6 +57820,7 @@ function makeLabel(main, sub, subColor){
   sp.renderOrder = 900;   // 标签始终渲染在最上层，避免被建筑/管线遮挡
   sp.scale.set(16.5, 5.3, 1);
   sp.userData.labelText = { main, sub, subColor };
+  sp.userData.textW = Math.min(W, Math.max(40, textW + 10));   // 画布内文字实际宽度（px）
   return sp;
 }
 
@@ -58721,14 +58306,14 @@ function buildOneBridge(b, origin, bi){
     const wD = Math.min(wSize * 0.55, 200);
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(wSize, wD),
-      new THREE.MeshBasicMaterial({ color: 0x14507a, transparent: true, opacity: 0.42, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.55, depthWrite: false }));
     water.rotation.x = -Math.PI / 2;
     const mid0 = curve.getPointAt(0.5);
     water.position.set(mid0.x, -1.5, mid0.z);
     water.renderOrder = 0;
     grp.add(water);
     // 水面波纹线（横向淡色线条，营造水面感）
-    const rippleMat = new THREE.LineBasicMaterial({ color: 0x6db8e0, transparent: true, opacity: 0.18 });
+    const rippleMat = new THREE.LineBasicMaterial({ color: 0x6db8e0, transparent: true, opacity: 0.25 });
     const mid = curve.getPointAt(0.5);
     for (let k = -2; k <= 2; k++){
       if (k === 0) continue;
@@ -59034,13 +58619,19 @@ function buildWorld(doFit = true){
     const cx = (pMin.x+pMax.x)/2, cz = (pMin.z+pMax.z)/2;
     const sx = pMax.x-pMin.x, sz = pMax.z-pMin.z;
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(sx+140, sz+140),
-      new THREE.MeshBasicMaterial({ color: 0x0d1c30, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
+    // v2.6.0：地面/网格扩展到线网 3 倍以上，让远边缘落在雾里（原尺寸仅比线网大 140，
+    // 相机取景时会看到一块悬空的“浮岛”边缘）
+    // v2.6.0：地面延伸到雾外（原尺寸仅比线网大 140，取景时能看到悬空“浮岛”边缘）；
+    // 网格只铺在线网周边，形成一张“底板”，远处交给雾渐隐
+    // v2.6.0：地面/网格延伸到雾外（竖屏取景距离约为桌面的 3 倍，地面必须足够大才不会露边）
+    const gW = Math.max(sx, sz) * 40 + 4000;
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(gW, gW),
+      new THREE.MeshBasicMaterial({ color: 0x0d1c30, side: THREE.DoubleSide, depthWrite: false }));
     ground.material.userData.themeRole = 'ground';
     ground.rotation.x = -Math.PI/2; ground.position.set(cx,0,cz); ground.renderOrder = 2;
     grouped.add(ground);
 
-    const grid = new THREE.GridHelper(Math.max(sx,sz)+160, 96, 0x1d3a5c, 0x112640);
+    const grid = new THREE.GridHelper(gW, Math.min(1600, Math.max(96, Math.round(gW / 12))), 0x112640, 0x112640);
     grid.material.transparent = true; grid.material.opacity = .5;
     grid.material.userData.themeRole = 'grid';
     grid.position.set(cx, 0.02, cz);
@@ -59053,18 +58644,20 @@ function buildWorld(doFit = true){
     const trn = buildCityTerrain(city, origin);
     if (trn){ poiGroups.terrain.add(trn); worldTerrainGroup = trn; }
 
+    const span = (() => {
+      // 仅按线路站点计算尺度（河流/建筑群不参与取景，否则小城市相机过远）
+      let a = Infinity, b = -Infinity, c2 = Infinity, d2 = -Infinity;
+      lines.forEach(l => l.stations.forEach(s => {
+        const p = project(s.lng, s.lat, origin);
+        a = Math.min(a, p.x); b = Math.max(b, p.x);
+        c2 = Math.min(c2, p.z); d2 = Math.max(d2, p.z);
+      }));
+      return { x: Math.max(b - a, 50), z: Math.max(d2 - c2, 50) };
+    })();
     world = { city, lines, origin, root, grouped, poiGroups, landmarkGroup: worldLandmarkGroup, terrainGroup: worldTerrainGroup, center: new THREE.Vector3(cx,0,cz),
       size: Math.max(sx,sz),
-      lineSize: (() => {
-        // 仅按线路站点计算尺度（河流/建筑群不参与取景，否则小城市相机过远）
-        let a = Infinity, b = -Infinity, c2 = Infinity, d2 = -Infinity;
-        lines.forEach(l => l.stations.forEach(s => {
-          const p = project(s.lng, s.lat, origin);
-          a = Math.min(a, p.x); b = Math.max(b, p.x);
-          c2 = Math.min(c2, p.z); d2 = Math.max(d2, p.z);
-        }));
-        return Math.max(b - a, d2 - c2, 50);
-      })() };
+      spanX: span.x, spanZ: span.z,
+      lineSize: Math.max(span.x, span.z) };
     root.add(grouped);
   }
 
@@ -59091,7 +58684,7 @@ function buildWorld(doFit = true){
   // 地层参考面（全市，-10/-20/-30m）
   const strataGroup = new THREE.Group();
   [[10,0x1d4a3a],[20,0x1d3a58],[30,0x3a2450]].forEach(([d,c]) => {
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(world.size+220, world.size+220),
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(world.size*12 + 2000, world.size*12 + 2000),
       new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false }));
     pm.rotation.x = -Math.PI/2;
     pm.position.set(world.center.x, -d*V_SCALE, world.center.z);
@@ -59376,14 +58969,39 @@ function fitAll(instant){
     return;
   }
   const w = world;
-  let target = w.center.clone(), size = w.lineSize || w.size;
+  let target = w.center.clone();
+  let spanX = w.spanX || w.lineSize || w.size;
+  let spanZ = w.spanZ || w.lineSize || w.size;
   if (state.focusIdx >= 0){
     const lg = lineGroups[state.focusIdx];
-    if (lg){ target = lg.center.clone(); size = lg.size; }
+    if (lg){
+      target = lg.center.clone();
+      // v2.6.0：聚焦线路按自身包围盒取景（原先只取最大跨度，东西向线路在竖屏被裁切）
+      let a = Infinity, b = -Infinity, c2 = Infinity, d2 = -Infinity;
+      lg.line.stations.forEach(s => {
+        const p = project(s.lng, s.lat, w.origin);
+        a = Math.min(a, p.x); b = Math.max(b, p.x);
+        c2 = Math.min(c2, p.z); d2 = Math.max(d2, p.z);
+      });
+      spanX = Math.max(b - a, 30); spanZ = Math.max(d2 - c2, 30);
+    }
   }
-  target.y = -V_SCALE * 9;
-  const dist = size * 0.85;
-  const dir = new THREE.Vector3(0.15, 0.58, 0.92).normalize();
+  const size = Math.max(spanX, spanZ, 50);
+  target.y = -V_SCALE * 5;
+  const dir = new THREE.Vector3(0.12, 0.72, 0.68).normalize();
+  /* v2.6.0：按视口宽高比取景（横向/纵向分别求所需距离取大值）。
+     旧实现只用 size*0.85，竖屏 390px 宽时线路网被裁到 3.5 倍宽度。
+     pitchSin 用于补偿俯视角下的纵深压缩。 */
+  const vFov = camera.fov * Math.PI / 180;
+  const aspect = Math.max(0.35, innerWidth / Math.max(320, innerHeight));
+  const hTan = Math.tan(vFov / 2) * aspect;
+  const vTan = Math.tan(vFov / 2);
+  const pitchSin = Math.max(0.35, dir.y);
+  const dH = (spanX / 2) / hTan / 0.86;
+  const dV = (spanZ * pitchSin / 2) / vTan / 0.72;
+  const dist = Math.max(dH, dV, size * 0.55) * 1.02;
+  __fitDist = dist;
+  if (scene.fog) scene.fog.density = fogDensityFor(__sceneTheme);
   const camPos = target.clone().addScaledVector(dir, dist);
   controls.target.copy(target);
   if (instant){
@@ -59444,7 +59062,7 @@ function populateSelectors(){
       opts.push(`<option value="${lineObjKey(l)}">${l.name} · ${l.loop ? '环线' : l.from + '—' + l.to}</option>`);
     });
   }
-  selLine.innerHTML = opts.join('') + '<option disabled>更多线路 · 敬请期待</option>';
+  selLine.innerHTML = opts.join('');
   selCity.value = state.cityId;
   selLine.value = state.focusLineId;
 }
@@ -59459,6 +59077,7 @@ function updateStats(){
     $('stat-line').innerHTML = `<b>中国超级桥梁</b> · ${bs.length} 座 · 跨海 ${crossSea} · 跨江 ${crossRiver} · 跨山谷 ${crossValley}<br>` +
       `点击桥梁查看三维效果与工程数据`;
     $('btn-list-toggle').textContent = `桥梁 ${bs.length}`;
+    const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `☰ 桥梁 ${bs.length}`;
     const fc = $('float-count'); if (fc) fc.textContent = bs.length;
     return;
   }
@@ -59472,8 +59091,9 @@ function updateStats(){
     ? `<b>${focus.name}</b> · ${focus.loop ? '环线' : focus.from + ' ↔ ' + focus.to} · 约 ${focus.lengthKm} km<br>` +
       `${focus.stations.length} 站 · 线路色 <span style="color:${focus.color}">■</span>（深度为示意值）`
     : `<b>${w.city.name}轨道交通线网</b> · ${w.lines.length} 条线路 · ${totalSt} 座车站<br>` +
-      `全线地下埋深示意 0~${maxDepth || MAX_DEPTH_M} m · 点击线路可聚焦查看`;
+      `全线地下埋深示意 0~${maxDepth || MAX_DEPTH_M} m<br>点击线路可聚焦查看`;
   $('btn-list-toggle').textContent = `站点 ${totalSt}`;
+  const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `☰ 站点 ${focus ? focus.stations.length : totalSt}`;
   const fc = $('float-count'); if (fc) fc.textContent = focus ? focus.stations.length : totalSt;
 }
 
@@ -59516,42 +59136,59 @@ function updateLegend(){
   });
 }
 
+/* v2.6.0：换乘文案统一（列表/信息卡同一套，消除「换 3/15」「（3线）」「换乘 12号线」三套写法） */
+function transferLineList(st){
+  return (st.transfer || []).map(t => /^[0-9]+$/.test(t) ? t + '号线' : t);
+}
+function transferText(st, compact){
+  const list = transferLineList(st);
+  if (!list.length) return '';
+  return compact ? '换乘 ' + list.map(t => t.replace('号线', '')).join('·') + ' 线'
+                 : '换乘 ' + list.join('、');
+}
+
 function buildUIList(){
   const box = $('st-list');
   box.innerHTML = '';
   const w = world;
+  if (!w || !w.city){ box.innerHTML = '<div class="st-empty">场景未就绪</div>'; return; }
   // 桥梁主题：桥列表
   if (w.city.kind === 'bridges'){
     w.city.bridges.forEach((b, i) => {
       const row = document.createElement('button');
       row.className = 'st-row';
-      row.innerHTML = `<span class="st-idx">${String(i+1).padStart(2,'0')}</span>
+      row.innerHTML = `<span class="st-line" style="background:${b.color}"></span>
+        <span class="st-idx">${String(i+1).padStart(2,'0')}</span>
         <span class="st-name">${b.name}</span>
         <span class="st-tr">${b.cat}</span>
-        <span class="st-depth" style="color:${b.color}">${b.lenKm}km</span>`;
+        <span class="st-depth">${b.lenKm}km</span>`;
       row.addEventListener('click', () => focusBridge(i));
       box.appendChild(row);
     });
     return;
   }
+  if (!w.lines || !w.lines.length){ box.innerHTML = '<div class="st-empty">暂无线路数据</div>'; return; }
   const focus = state.focusIdx >= 0 ? [w.lines[state.focusIdx]] : w.lines;
   focus.forEach(line => {
     const gHead = document.createElement('button');
     gHead.className = 'grp-head';
-    gHead.innerHTML = `<i style="background:${line.color}"></i><span>${line.name} · ${line.stations.length}站</span><b>${line.from}—${line.to}</b>`;
+    const ends = line.loop ? '环线' : line.from + '—' + line.to;
+    gHead.innerHTML = `<i style="background:${line.color}"></i><span>${line.name} · ${line.stations.length}站</span><b title="${ends}">${ends}</b>`;
     if (state.focusIdx >= 0){
       gHead.classList.add('open');
       const b = document.createElement('div');
       b.className = 'grp-body'; b.dataset.g = lineObjKey(line);
+      if (!line.stations.length) b.innerHTML = '<div class="st-empty">该线路暂无站点数据</div>';
       line.stations.forEach((st,j) => {
         const row = document.createElement('button');
         row.className = 'st-row'; row.dataset.idx = j; row.dataset.line = lineObjKey(line);
         const dTxt = st.type==='elevated' ? `↑${st.height}m` : st.type==='ground' ? '地面' : `−${st.depth}m`;
-        const dCol = '#' + (state.depthColor ? depthColor(st._elev) : new THREE.Color(line.color)).getHexString();
         const nTr = (st.transfer || []).length;
-        row.innerHTML = `<span class="st-idx">${String(j+1).padStart(2,'0')}</span>
-          <span class="st-name">${st.name}${nTr ? `<b style="color:#7fd4ff;font-weight:400">（${nTr + 1}线）</b>` : ''}</span>
-          <span class="st-depth" style="color:${dCol}">${dTxt}</span>`;
+        row.innerHTML = `<span class="st-line" style="background:${line.color}"></span>
+          <span class="st-idx">${String(j+1).padStart(2,'0')}</span>
+          <span class="st-name">${st.name}</span>
+          ${nTr ? `<span class="st-tr" title="${esc(transferText(st))}">换 ${nTr}</span>` : ''}
+          <span class="st-depth">${dTxt}</span>`;
         row.addEventListener('click', () => focusStation(line, j));
         b.appendChild(row);
       });
@@ -59566,15 +59203,17 @@ function buildUIList(){
       else {
         const b = document.createElement('div');
         b.className = 'grp-body'; b.dataset.g = lineObjKey(line);
+        if (!line.stations.length) b.innerHTML = '<div class="st-empty">该线路暂无站点数据</div>';
         line.stations.forEach((st,j) => {
           const row = document.createElement('button');
           row.className = 'st-row'; row.dataset.idx = j; row.dataset.line = lineObjKey(line);
           const dTxt = st.type==='elevated' ? `↑${st.height}m` : st.type==='ground' ? '地面' : `−${st.depth}m`;
-          const dCol = '#' + (state.depthColor ? depthColor(st._elev) : new THREE.Color(line.color)).getHexString();
-          row.innerHTML = `<span class="st-idx">${String(j+1).padStart(2,'0')}</span>
+          const nTr = (st.transfer || []).length;
+          row.innerHTML = `<span class="st-line" style="background:${line.color}"></span>
+            <span class="st-idx">${String(j+1).padStart(2,'0')}</span>
             <span class="st-name">${st.name}</span>
-            ${st.transfer && !state.depthColor ? `<span class="st-tr">换 ${st.transfer.join('/')}</span>` : ''}
-            <span class="st-depth" style="color:${dCol}">${dTxt}</span>`;
+            ${nTr && !state.depthColor ? `<span class="st-tr" title="${esc(transferText(st))}">换 ${nTr}</span>` : ''}
+            <span class="st-depth">${dTxt}</span>`;
           row.addEventListener('click', () => focusStation(state.focusIdx >= 0 ? line : chooseLineByStation(line,j), j));
           b.appendChild(row);
         });
@@ -59595,12 +59234,14 @@ function focusStation(lineObj, idx){
   $('sel-line').value = state.focusLineId;
   state.selectedIdx = idx;
   state.selectedLine = lineObj.id;
+  if (isMobile()) setListCollapsed(true);      // v2.6.0：选站后收起抽屉，信息卡完整可读
   rebuild(true);
   const lg = lineGroups.find(g => g.line === lineObj);
   const pos = project(st.lng, st.lat, world.origin);
   const size = lg ? lg.size : world.size;
   const target = new THREE.Vector3(pos.x, st._elev*V_SCALE*0.5, pos.z);
-  const camPos = target.clone().add(new THREE.Vector3(size*0.06, size*0.055, size*0.075));
+  // v2.6.0：原偏移 size*0.06 让相机贴脸，标签放大到 200px+ 互相压盖
+  const camPos = target.clone().add(new THREE.Vector3(size*0.26, size*0.19, size*0.32));
   state.flyTo = { from: camera.position.clone(), to: camPos, fromT: controls.target.clone(), toT: target, t: 0 };
   showInfoCard(lineObj, idx);
 }
@@ -59611,7 +59252,7 @@ function showInfoCard(line, i){
   $('ic-name').textContent = st.name + '站';
   const chips = [`<span class="chip ${st.type==='elevated'?'e':st.type==='ground'?'u':'u'}">${st.type==='elevated'?'高架车站':st.type==='ground'?'地面车站':'地下车站'}</span>`,
                  `<span class="chip t" style="border-color:${line.color};color:${line.color}">${line.name}</span>`];
-  if (st.transfer) chips.push(`<span class="chip t">换乘 ${st.transfer.map(t=>/^[0-9]+$/.test(t)?t+'号线':t).join(' · ')}</span>`);
+  if (st.transfer) chips.push(`<span class="chip t">${transferText(st)}</span>`);
   $('ic-chips').innerHTML = chips.join('');
   if (st.type==='elevated'){
     $('ic-depth').innerHTML = `轨面高 <b>+${st.height}</b> m（高架段）`;
@@ -59752,6 +59393,7 @@ $('sel-city').addEventListener('change', e => {
     rc = [c.id, ...rc.filter(x => x !== c.id)].slice(0, 3);
     localStorage.setItem('metro3d-recent', JSON.stringify(rc)); } catch(err){ __recErr('recent.save', err && err.message, 'localStorage'); }
   state.cityId = c.id; state.focusLineId = '__all__';
+  state.selectedIdx = -1; profileUserHide = false;
   document.getElementById('info-card').classList.remove('show');
   populateSelectors(); rebuild();
 });
@@ -59763,12 +59405,24 @@ $('sel-line').addEventListener('change', e => {
     return;
   }
   state.focusLineId = v;
+  state.selectedIdx = -1; profileUserHide = false;
   rebuild();
 });
 
 function rebuild(keepCamera){
   stopCruise();
   buildWorld(!keepCamera);
+  tuneCityLights();
+}
+
+/* v2.6.0：桥梁专题是孤立模型，v2.5 调暗环境光后桥体偏暗 → 桥梁城市单独提亮 */
+function tuneCityLights(){
+  if (!world || !world.city || !ambLight) return;
+  const P = SCENE_THEME[__sceneTheme] || SCENE_THEME.dark;
+  const b = world.city.kind === 'bridges' ? 1.8 : 1;
+  ambLight.intensity = P.ambI * b;
+  if (hemiLight) hemiLight.intensity = P.hemiI * (b > 1 ? 1.4 : 1);
+  if (dirLight) dirLight.intensity = P.dirI * (b > 1 ? 1.45 : 1);
 }
 
 let vscaleTimer = null;
@@ -59827,29 +59481,53 @@ $('btn-timeline').addEventListener('click', e => {
 $('tl-slider').addEventListener('input', e => {
   applyTimeline(+e.target.value);
 });
-$('btn-reset').addEventListener('click', () => {
+function resetView(){
   stopCruise();
-  fitAll(false);
+  state.focusLineId = '__all__';
+  state.selectedIdx = -1;
+  state.selectedLine = null;
+  profileUserHide = false;
+  $('sel-line').value = '__all__';
+  $('info-card').classList.remove('show');
+  // v2.6.0：重置 = 回到全网总览（旧版保留线路聚焦，R 永远回不到全城）
+  if (state.focusIdx >= 0 || timelineOn){ rebuild(); }
+  else { fitAll(false); }
+  updateProfile();
+}
+$('btn-reset').addEventListener('click', resetView);
+$('ic-close').addEventListener('click', () => {
   $('info-card').classList.remove('show');
   state.selectedIdx = -1;
+  profileUserHide = true;
+  updateProfile();
 });
-$('ic-close').addEventListener('click', () => $('info-card').classList.remove('show'));
 /* 站点面板折叠（桌面默认收起，避免遮挡三维视图；移动端保持底部抽屉） */
 const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 function setListCollapsed(v){
-  const panel = $('panel-list'), floatBtn = $('btn-list-float');
+  state.listCollapsed = v;
+  const panel = $('panel-list');
   if (isMobile()){
     panel.classList.remove('collapsed');
     panel.classList.toggle('show', !v);
-    floatBtn.style.display = 'none';
+    document.body.classList.toggle('list-open', !v);
+    const cb = $('btn-list-collapse');
+    if (cb){ cb.textContent = '✕'; cb.setAttribute('aria-label', '收起站点列表'); }
   } else {
     panel.classList.remove('show');
     panel.classList.toggle('collapsed', v);
-    floatBtn.style.display = v ? 'flex' : 'none';
+    document.body.classList.remove('list-open');
+    const cb = $('btn-list-collapse');
+    if (cb){ cb.textContent = '›'; cb.setAttribute('aria-label', '收起站点列表'); }
   }
+  const openBtn = $('btn-list-open');
+  if (openBtn) openBtn.classList.toggle('on', !v);
+  const floatBtn = $('btn-list-float');
+  if (floatBtn) floatBtn.style.display = 'none';   // v2.6.0：入口并入控制面板，消除浮钮压住按钮
+  placeCompass();
 }
 $('btn-list-collapse').addEventListener('click', () => setListCollapsed(true));
 $('btn-list-float').addEventListener('click', () => setListCollapsed(false));
+$('btn-list-open').addEventListener('click', () => setListCollapsed(!state.listCollapsed));
 addEventListener('resize', () => setListCollapsed(state.listCollapsed));
 
 $('btn-list-toggle').addEventListener('click', () => {
@@ -59858,8 +59536,9 @@ $('btn-list-toggle').addEventListener('click', () => {
   $('panel-ctrl').classList.remove('show');
 });
 $('btn-ctrl-toggle').addEventListener('click', () => {
-  $('panel-ctrl').classList.toggle('show');
-  $('panel-list').classList.remove('show');
+  const open = !$('panel-ctrl').classList.contains('show');
+  setListCollapsed(true);              // v2.6.0：先收起抽屉，避免 list-open 残留导致浮钮/罗盘仍隐藏
+  $('panel-ctrl').classList.toggle('show', open);
 });
 
 /* 沿线巡航（聚焦线路） */
@@ -60164,8 +59843,8 @@ const SCENE_THEME = {
            sky: ['#0c1729', '#04070d'] },
   light: { clear: 0xf4f8fb, ground: 0xeef3f8, rail: 0x3d5266, railEm: 0x22303e,
            buildings: 0xa9bccd, buildingsEm: 0x000000, buildingsEmI: 0, hsrTrain: 0x33445a,
-           fog: 0xe9f0f6, fogD: .00032, gridOp: .22, ring: 0x22303e, tubeMix: .52,
-           tubeEmI: .12, markerEmI: .20, shadowOp: .34, flowOp: .24,
+           fog: 0xc9d7e5, fogD: .00055, gridOp: .2, ring: 0x22303e, tubeMix: .72,
+           tubeEmI: .12, markerEmI: .20, shadowOp: .42, flowOp: .24,
            amb: 0xffffff, ambI: .40, dir: 0xfff3e2, dirI: .90,
            hemi: 0xffffff, hemiG: 0xd3dde8, hemiI: .38, fill: 0xdfe9f4, fillI: .13,
            sky: ['#f2f7fb', '#c6d6e5'] },
@@ -60178,6 +59857,14 @@ const SCENE_THEME = {
            sky: ['#08112a', '#03050c'] },
 };
 let __sceneTheme = 'dark';
+// v2.6.0：雾密度按取景距离缩放——竖屏取景距离约为桌面 3 倍，固定密度会把整座城市雾化。
+// 以桌面典型取景 780 为基准，任何屏幕在“取景距离”处的雾占比都约为 17%。
+let __fitDist = 0;
+function fogDensityFor(theme){
+  const P = SCENE_THEME[theme] || SCENE_THEME.dark;
+  const d = __fitDist || 780;
+  return Math.max(0.00004, P.fogD * Math.min(1.8, Math.max(0.18, 780 / d)));
+}
 function applyLayers(){
   const pg = (world || {}).poiGroups;
   if (!pg) return;
@@ -60415,6 +60102,7 @@ function __deeptopOpen(){
       const r = __deeptopRows[+el.dataset.i];
       if (!r) return;
       $('deeptop-panel').classList.remove('show');
+      placeCompass();
       searchGo({ type: 'st', name: r.name, cityId: r.cityId, li: r.li, si: r.si, color: '' });
     };
     [...list.querySelectorAll('.dt-row')].forEach(el => {
@@ -60429,7 +60117,9 @@ function __deeptopOpen(){
     list.dataset.built = '1';
   }
   $('deeptop-panel').classList.add('show');
+  setListCollapsed(true);
   $('panel-ctrl').classList.remove('show');
+  placeCompass();
   // K3（v2.2.0）：焦点移入首个条目，关闭时归还触发按钮
   const first = list.querySelector('.dt-row');
   if (first) setTimeout(() => first.focus(), 30);
@@ -60437,6 +60127,7 @@ function __deeptopOpen(){
 $('btn-deeptop').addEventListener('click', __deeptopOpen);
 $('dt-close').addEventListener('click', () => {
   $('deeptop-panel').classList.remove('show');
+  placeCompass();
   $('btn-deeptop').focus();      // K3：焦点归还触发按钮
 });
 
@@ -60495,6 +60186,7 @@ function nationGlowSprite(r){
 function buildNationScene(){
   nationGroup = new THREE.Group();
   nationCityHits = [];
+  const natLight = __sceneTheme === 'light';   // v2.6.0：浅色星图配色
   // 1) 星空底（上半球）
   {
     const N = 1500, pos = new Float32Array(N * 3);
@@ -60509,7 +60201,8 @@ function buildNationScene(){
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     nationGroup.add(new THREE.Points(g, new THREE.PointsMaterial({
-      color: 0x9fc8ee, size: 2.4, sizeAttenuation: true, transparent: true, opacity: .5 })));
+      color: natLight ? 0x7d99b5 : 0x9fc8ee, size: 2.4, sizeAttenuation: true, transparent: true,
+      opacity: natLight ? .35 : .5 })));
   }
   // 2) 城市微缩线网：一次遍历取质心/包围盒，二阶段布点
   //    v2.1.0 生长史：线段/站点按「建成年份」分桶（5 年一桶），
@@ -60558,6 +60251,7 @@ function buildNationScene(){
     const k = size / Math.max(spanLng * 85, spanLat * 85);      // 归一化到目标尺寸
     c.lines.forEach(l => {
       C.set(l.color || '#4FC2E8');
+      if (natLight) C.multiplyScalar(0.62);   // 浅底压暗，提高对比度
       const B = bucketGet(bucketOf(l.opened));
       let prev = null;
       l.stations.forEach(st => {
@@ -60705,7 +60399,7 @@ function enterNation(){
   camera.updateProjectionMatrix();
   $('btn-nation').textContent = '↩ 返回城市';
   $('btn-nation').classList.add('on');
-  $('stat-line').innerHTML = '<b>🌌 中国地铁星图</b> · 54 城同时在线<br>'
+  $('stat-line').innerHTML = '<b>🌌 中国地铁星图</b> · 53 城同时在线<br>'
     + '377 条线路 · 8180 座车站 · 点击城市俯冲进入 · 🏆 看深度之最';
   $('nation-time').classList.add('show');
   document.body.classList.add('in-nation');   // v2.4.0 P1-3：窄屏浮钮避让时间轴
@@ -60737,8 +60431,9 @@ function exitNation(rebuildCity = true){
   document.body.classList.remove('in-nation');
   if (nationGroup){ scene.remove(nationGroup); disposeObj(nationGroup); nationGroup = null; }
   nationCityHits = [];
-  controls.autoRotate = false;
-  controls.autoRotateSpeed = 2.0;
+  // v2.6.0：回到城市场景后恢复默认慢速自转（此前残留 false / 2.0，与首次加载不一致）
+  controls.autoRotate = !__reduceMotion;
+  controls.autoRotateSpeed = -0.35;
   if (world && world.root) world.root.visible = true;
   grouped.visible = true;
   scene.fog = __savedFog || scene.fog;   // P0-2：恢复城市场景雾效
@@ -60775,7 +60470,7 @@ function nationEnterCity(cityId){
 $('btn-nation').addEventListener('click', () => nationMode ? exitNation() : enterNation());
 
 /* K2（v2.2.0）：星图键盘可达——无需鼠标也能选城市
-   ←/→ 在 54 城间循环（按屏幕 X 排序，符合直觉），Enter 俯冲，Esc 退出星图。
+   ←/→ 在 53 城间循环（按屏幕 X 排序，符合直觉），Enter 俯冲，Esc 退出星图。
    当前高亮城市通过 aria-live 播报，供屏幕阅读器朗读。 */
 let nationKbIdx = -1;
 function nationKbCities(){
@@ -60882,11 +60577,21 @@ $('btn-layers').addEventListener('click', e => {
   const p = $('layer-panel');
   const on = !p.classList.contains('show');
   p.classList.toggle('show', on);
+  document.body.classList.toggle('layer-open', on);
   e.currentTarget.classList.toggle('on', on);
-  if (on) applyLayers();
+  if (on){
+    setListCollapsed(true);
+    applyLayers();
+    // v2.6.0：浮层锚定在「图层」按钮下方，不再固定 top:270 压住控制面板按钮
+    if (!isMobile()){
+      const r = e.currentTarget.getBoundingClientRect();
+      p.style.top = Math.min(r.bottom + 8, innerHeight - 240) + 'px';
+    }
+  }
 });
 $('lp-close').addEventListener('click', () => {
   $('layer-panel').classList.remove('show');
+  document.body.classList.remove('layer-open');
   $('btn-layers').classList.remove('on');
 });
 (function fillEraOptions(){
@@ -60939,7 +60644,7 @@ function groundVignette(){
   __groundVig = new THREE.CanvasTexture(cv);
   __groundVig.colorSpace = THREE.SRGBColorSpace;
   __groundVig.wrapS = __groundVig.wrapT = THREE.RepeatWrapping;
-  __groundVig.repeat.set(2, 2);
+  __groundVig.repeat.set(1, 1);   // v2.6.0：单块渐变覆盖整张地面，避免平铺接缝
   return __groundVig;
 }
 
@@ -60962,11 +60667,12 @@ function applySceneTheme(theme){
   // 天空渐变（屏幕空间背景）+ 雾/光照按主题联动——浅色主题层次感来源
   // 星图模式保持平色底（光晕为主体）；城市模式用天空渐变
   scene.background = window.__nationMode ? null : skyTextureFor(theme);
-  if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = P.fogD; }
+  if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = fogDensityFor(theme); }
   if (ambLight){ ambLight.color.set(P.amb); ambLight.intensity = P.ambI; }
   if (hemiLight){ hemiLight.color.set(P.hemi); hemiLight.groundColor.set(P.hemiG); hemiLight.intensity = P.hemiI; }
   if (dirLight){ dirLight.color.set(P.dir); dirLight.intensity = P.dirI; }
   if (fillLight){ fillLight.color.set(P.fill); fillLight.intensity = P.fillI; }
+  tuneCityLights();
   if (ensureStars()) starField.visible = night;
   scene.traverse(o => {
     const md = o.material && o.material.userData;
@@ -61048,6 +60754,13 @@ function applySceneTheme(theme){
     ctx.fillText(rc.userData.riverCh, S / 2, S / 2 + 4);
     rc.material.map.needsUpdate = true;
   });
+  // v2.6.0：星图内切换主题 → 重建线网配色（浅底需压暗线路/星点，否则几乎不可见）
+  if (window.__nationMode && typeof buildNationScene === 'function'){
+    if (nationGroup){ scene.remove(nationGroup); disposeObj(nationGroup); }
+    nationGroup = null;
+    buildNationScene();
+    applyNationYear(nationYear);
+  }
 }
 
 /* ---------------- 昼夜模式（夜景：窗光 / 星空 / 暖色头灯） ---------------- */
@@ -61327,13 +61040,9 @@ function cityStats(c){
 }
 function drawCmp(){
   const cv = $('cmp-canvas');
-  const W = cv.parentElement.clientWidth - 26, H = 268;
+  const W = cv.parentElement.clientWidth - 26;
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = W * dpr; cv.height = H * dpr;
-  cv.style.height = H + 'px';
   const ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
   const ca = METRO_DATA.cities.find(x => x.id === $('cmp-a').value);
   const cb = METRO_DATA.cities.find(x => x.id === $('cmp-b').value);
   if (!ca || !cb || ca.kind === 'bridges' || cb.kind === 'bridges') return;
@@ -61345,33 +61054,54 @@ function drawCmp(){
     ['最深站 m', sa.deep, sb.deep, `最深：${sa.deepName} / ${sb.deepName}`],
     ['平均埋深 m', +sa.avg, +sb.avg, ''],
   ];
-  const labelW = 74, barW = W - labelW - 10;
-  let y = 6;
-  ctx.font = '10.5px sans-serif';
+  const labelW = 72, valueW = 46, barW = Math.max(40, W - labelW - valueW - 6);
+  const rowH = 42;
+  const H2 = rows.length * rowH + 28;
+  cv.width = W * dpr; cv.height = H2 * dpr;
+  cv.style.height = H2 + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H2);
+  const cs = getComputedStyle(document.documentElement);
+  const textDim = (cs.getPropertyValue('--text-dim') || '#8fb0c9').trim();
+  const textMain = (cs.getPropertyValue('--text') || '#dceaf7').trim();
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  const cmpColors = light ? ['#0768a8', '#c25a1a'] : ['#4FC2E8', '#FF9A6A'];
+  ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+  let y = 4;
   rows.forEach(([lab, va, vb, note]) => {
     const mx = Math.max(va, vb) || 1;
-    ctx.fillStyle = 'rgba(143,176,201,.95)';
-    ctx.fillText(lab, 0, y + 9);
+    ctx.fillStyle = textDim;
+    ctx.fillText(lab, 0, y + 16);
     [ [va, 0], [vb, 1] ].forEach(([v, k]) => {
-      ctx.fillStyle = CMP_COLORS[k];
+      ctx.fillStyle = cmpColors[k];
       const w = Math.max(2, barW * v / mx);
-      ctx.fillRect(labelW, y + k * 8, w, 6);
-      ctx.fillText(String(v), labelW + w + 5, y + k * 8 + 7);
+      ctx.fillRect(labelW, y + 4 + k * 14, w, 7);
+      ctx.fillStyle = textMain;
+      ctx.textAlign = 'right';
+      ctx.fillText(String(v), W - 2, y + 11 + k * 14);
+      ctx.textAlign = 'left';
     });
-    if (note){ ctx.fillStyle = 'rgba(143,176,201,.6)'; ctx.fillText(note, 0, y + 26); y += 9; }
-    y += 22;
+    if (note){
+      ctx.fillStyle = textDim;
+      ctx.font = '10px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(note, 0, y + 36, W);
+      ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+    }
+    y += rowH;
   });
   // 图例
-  ctx.fillStyle = CMP_COLORS[0]; ctx.fillRect(0, H - 16, 8, 8);
-  ctx.fillStyle = 'rgba(220,234,247,.9)'; ctx.fillText(sa.name, 12, H - 8);
-  ctx.fillStyle = CMP_COLORS[1]; ctx.fillRect(96, H - 16, 8, 8);
-  ctx.fillStyle = 'rgba(220,234,247,.9)'; ctx.fillText(sb.name, 108, H - 8);
+  ctx.fillStyle = cmpColors[0]; ctx.fillRect(0, H2 - 16, 8, 8);
+  ctx.fillStyle = textMain; ctx.fillText(sa.name, 12, H2 - 8);
+  ctx.fillStyle = cmpColors[1]; ctx.fillRect(96, H2 - 16, 8, 8);
+  ctx.fillStyle = textMain; ctx.fillText(sb.name, 108, H2 - 8);
 }
 function openCmp(on){
   cmpShown = on;
   $('cmp-panel').classList.toggle('show', on);
+  document.body.classList.toggle('cmp-open', on);
   placeCompass();
   if (on){
+    setListCollapsed(true);
     const cities = METRO_DATA.cities.filter(c => c.kind !== 'bridges');
     const opts = cities.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     ['cmp-a', 'cmp-b'].forEach((id, k) => {
@@ -61394,15 +61124,17 @@ $('btn-compare').addEventListener('click', e => {
 let profileUserHide = false;
 function updateProfile(){
   const panel = $('profile-panel');
-  if (pinnedProfile){ panel.classList.add('show'); drawProfile(world && state.focusIdx >= 0 ? world.lines[state.focusIdx] : pinnedProfile.line); return; }
-  if (!world || world.city.kind === 'bridges' || state.focusIdx < 0 || profileUserHide){
-    panel.classList.remove('show'); return;
-  }
-  const line = world.lines[state.focusIdx];
-  if (!line){ panel.classList.remove('show'); return; }
+  const line = (world && state.focusIdx >= 0) ? world.lines[state.focusIdx] : null;
+  /* v2.6.0：信息卡打开时让位（桌面遮挡列表、移动端完全盖住信息卡）；
+     选站不再自动弹出剖面——只在用户点「剖面」或聚焦线路后出现。 */
+  const show = !!pinnedProfile || (!!line && !profileUserHide && state.selectedIdx < 0);
+  if (!show){ panel.classList.remove('show'); $('btn-profile').classList.toggle('on', false); return; }
+  if (!line && !pinnedProfile){ panel.classList.remove('show'); $('btn-profile').classList.toggle('on', false); return; }
   panel.classList.add('show');
-  $('pf-title').textContent = line.name + ' · 纵断面';
-  drawProfile(line);
+  $('btn-profile').classList.toggle('on', true);
+  if (state.listCollapsed === false) setListCollapsed(true);   // 剖面与站点列表互斥，避免重叠
+  $('pf-title').textContent = (line || pinnedProfile.line).name + ' · 纵断面';
+  drawProfile(line || pinnedProfile.line);
 }
 let pinnedProfile = null;   // 📌 钉住的对比线路（跨城市可对比埋深）
 
@@ -61705,8 +61437,12 @@ function placeCompass(){
     cp.style.height = '46px';
     return;
   }
-  const cmpOpen = document.getElementById('cmp-panel').classList.contains('show');
-  cp.style.right = (262 + (cmpOpen ? 340 : 0)) + 'px';   // 对比面板打开时右移避让
+  const listEl = document.getElementById('panel-list');
+  const avoid = ['cmp-panel','deeptop-panel','share-panel'].some(id => {
+    const el = document.getElementById(id);
+    return el && el.classList.contains('show');
+  }) || (listEl && !listEl.classList.contains('collapsed') && getComputedStyle(listEl).display !== 'none');
+  cp.style.right = (262 + (avoid ? 340 : 0)) + 'px';   // v2.6.0：深度之最/分享/站点列表打开时右移避让
   cp.style.top = '14px';
   cp.style.left = 'auto';
   cp.style.bottom = 'auto';
@@ -61715,7 +61451,7 @@ function placeCompass(){
 }
 placeCompass();
 addEventListener('resize', placeCompass);
-document.getElementById('compass').addEventListener('click', () => {
+function compassNorth(){
   const phi = controls.getPolarAngle(), r = camera.position.distanceTo(controls.target);
   camera.position.set(
     controls.target.x + r * Math.sin(phi) * 0,
@@ -61723,10 +61459,15 @@ document.getElementById('compass').addEventListener('click', () => {
     controls.target.z + r * Math.sin(phi));
   controls.update();
   state.__camTouched = true; syncUrl();
+}
+document.getElementById('compass').addEventListener('click', compassNorth);
+document.getElementById('compass').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); compassNorth(); }
 });
-$('btn-profile').addEventListener('click', e => {
+$('btn-profile').addEventListener('click', () => {
+  if (!world || world.city.kind === 'bridges'){ perfToast('桥梁专题没有线路纵断面'); return; }
+  if (state.focusIdx < 0){ perfToast('请先在左上角选择一条线路，再查看纵断面'); return; }
   profileUserHide = !profileUserHide;
-  e.currentTarget.classList.toggle('on', !profileUserHide);
   updateProfile();
 });
 
@@ -61771,14 +61512,15 @@ document.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/'){ e.preventDefault(); $('st-search').focus(); }
-  else if (e.key === 'r' || e.key === 'R'){ stopCruise(); fitAll(false); }
+  else if (e.key === 'r' || e.key === 'R'){ resetView(); }
   else if (e.key === 't' || e.key === 'T'){ $('btn-trains').click(); }
   else if (e.key === 'Escape'){
     const sh = $('share-panel');
-    if (sh.classList.contains('show')){ sh.classList.remove('show'); return; }
+    if (sh.classList.contains('show')){ sh.classList.remove('show'); document.body.classList.remove('share-open'); placeCompass(); return; }
     if ($('cmp-panel').classList.contains('show')){ openCmp(false); $('btn-compare').classList.remove('on'); return; }
     if (nationMode){ exitNation(); return; }
-    if ($('deeptop-panel').classList.contains('show')){ $('deeptop-panel').classList.remove('show'); return; }
+    if ($('deeptop-panel').classList.contains('show')){ $('deeptop-panel').classList.remove('show'); placeCompass(); return; }
+    if ($('layer-panel').classList.contains('show')){ $('lp-close').click(); return; }
     if ($('profile-panel').classList.contains('show')){ $('pf-close').click(); return; }
     $('info-card').classList.remove('show');
   }
@@ -61797,6 +61539,7 @@ let __lastRaf = 0;
 let __idleN = 0;            // 连续“无动画且无交互”帧数
 let __appPaused = false;    // 页面不可见时暂停整个渲染循环
 let __renderCount = 0;      // 实际执行的 renderer.render 次数（__diag 暴露，供自动化验收）
+const _lblV = new THREE.Vector3();   // v2.6.0：标签屏幕投影临时向量
 function __hasContinuousAnim(){
   /* 仅“相机级”动画保持全速：吸引旋转/开场镜头/巡航/列车/屏保。
      装饰性动画（河道流光/飞机盘旋/飘雪/汉字标注缩放）允许随空闲降帧慢放——
@@ -61884,6 +61627,61 @@ function renderFrame(dtOverride){
     camera.position.set(p.x, p.y + 18, p.z + 32);
     camera.lookAt(ahead.x, ahead.y - 4, ahead.z);
     if (state.cruise.u >= 1) stopCruise();
+  }
+
+  // v2.6.0：标签屏幕恒定尺寸 + 屏幕空间贪心避让
+  //  - 世界尺寸 ∝ 相机距离，屏幕上主标题约 11px、副标题约 8px，近远景一致可读
+  //  - 按优先级（地标/桥 > 聚焦线 > 换乘/端点/高架/深埋）贪心占位，压盖的标签本帧隐藏
+  if (world && allLabels.length && camera){
+    const H = Math.max(320, innerHeight), W = Math.max(320, innerWidth);
+    const fovTan = Math.tan(camera.fov * Math.PI / 360);
+    const focus = state.focusIdx;
+    const cand = [];
+    for (let i = 0; i < allLabels.length; i++){
+      const lb = allLabels[i];
+      if (!lb.visible) continue;
+      const u = globalLabelInfo[i] || {};
+      _lblV.copy(lb.position).project(camera);
+      if (_lblV.z > 1 || _lblV.z < -1) continue;
+      const sx = (_lblV.x + 1) * 0.5 * W, sy = (1 - _lblV.y) * 0.5 * H;
+      if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) continue;
+      const d = camera.position.distanceTo(lb.position);
+      let pr, px;
+      if (u.landmark || u.bridge){ pr = u.landmark ? 100 : 96; px = 40; }
+      else {
+        const line = world.lines[u.lineIdx];
+        const st = line && line.stations[u.stIdx];
+        if (!st) continue;
+        const tf = st.transfer ? st.transfer.length : 0;
+        pr = (focus >= 0 && u.lineIdx === focus ? 40 : 0) + tf * 6 +
+             (st.type === 'elevated' ? 3 : 0) + ((st.depth || 0) >= 22 ? 3 : 0);
+        if (u.stIdx === 0 || u.stIdx === line.stations.length - 1) pr += 4;
+        px = 36;
+      }
+      cand.push({ lb, sx, sy, d, pr, px });
+    }
+    cand.sort((a, b) => b.pr - a.pr || a.d - b.d);
+    const placed = [];
+    for (let k = 0; k < cand.length; k++){
+      const c = cand[k], lb = c.lb;
+      if (placed.length > 140){ lb.visible = false; continue; }
+      const worldPerPx = (2 * c.d * fovTan) / H;
+      const sh = worldPerPx * c.px;
+      const sw = sh * (16.5 / 5.3);
+      const tw = Math.min(sw, sw * ((lb.userData.textW || 120) / 300));
+      const x0 = c.sx - tw / 2 - 4, x1 = c.sx + tw / 2 + 4;
+      const y0 = c.sy - sh / 2, y1 = c.sy + sh / 2;
+      let hit = false;
+      for (let m = 0; m < placed.length; m++){
+        const p = placed[m];
+        if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]){ hit = true; break; }
+      }
+      if (hit){ lb.visible = false; continue; }
+      placed.push([x0, y0, x1, y1]);
+      lb.scale.set(sw, sh, 1);
+    }
+    // 只读诊断：标签避让统计（E14 断言用；每帧一次对象赋值，开销可忽略）
+    window.__lblDbg = { cand: cand.length, placed: placed.length, hidden: cand.length - placed.length };
   }
 
   if (world && world.crossingGroup){
@@ -62011,7 +61809,7 @@ document.addEventListener('click', () => { __idleN = 0; }, { passive: true, capt
       if (v.length === 6 && v.every(x => Number.isFinite(x))){ window.__initCam = v; state.__camTouched = true; }
     }
     const th = qp.get('theme');
-    if (th === 'night' || th === 'light') state.__initTheme = th;
+    if (th === 'night' || th === 'light' || th === 'dark') state.__initTheme = th;
     const ly = qp.get('layers');
     if (ly !== null){
       const on = ly.split(',').filter(Boolean);
@@ -62050,22 +61848,30 @@ function syncUrl(){
 
 /* ---------------- UI 语言（按浏览器自动，轻量覆盖首屏静态文案） ---------------- */
 const UI_TEXT = [
-  { title: '城市地铁 · 地下三维视图',
+  { title: '地铁与超级桥梁 · 三维视图',
     search: '🔍 搜索站点 / 线路 / 大桥',
     hint: '拖拽旋转 · 滚轮缩放 · 点击站点查看埋深 · / 搜索 · R 复位 · T 列车 · Esc 关闭面板',
     btnDepth: '深度着色', btnLabels: '站点标注', btnStrata: '地层参考面', btnReset: '重置视角',
     btnCruise: '▶ 沿线巡航', btnTrains: '🚆 列车', btnTimeline: '⏱ 年代', btnProfile: '📈 剖面',
     btnCompare: '⚖ 对比', btnAnnotate: '📍 标注', btnThemeL: '🌙 深色', btnThemeD: '☀ 浅色',
+    btnList: '☰ 站点列表', btnLayers: '🗂 图层', btnShot: '📷 截图', btnRec: '🎬 录制',
+    btnDeeptop: '🏆 深度之最', btnNation: '🗺 全国', btnGlb: '⬇ GLB', btnFull: '⛶ 全屏',
+    btnSS: '🔌 屏保', btnNight: '🌃 夜景',
+    gShow: '显示', gAnalyze: '分析', gScene: '场景', gTools: '工具与外观',
     loading: '正在加载 3D 引擎与线路数据…',
     note: '车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap',
     note2: '线路走向与深度以官方资料为准',
     themeLight: '浅色', themeDark: '深色' },
-  { title: 'China Metro & Mega Bridges · 3D View',
+  { title: 'China Metro & Mega Bridges · 3D',
     search: '🔍 Search stations / lines / bridges',
     hint: 'Drag rotate · Wheel zoom · Click station for depth · / search · R reset · T trains · screenshot · fullscreen · Esc close',
     btnDepth: 'Depth color', btnLabels: 'Labels', btnStrata: 'Strata', btnReset: 'Reset view',
     btnCruise: '▶ Cruise', btnTrains: '🚆 Trains', btnTimeline: '⏱ Timeline', btnProfile: '📈 Profile',
     btnCompare: '⚖ Compare', btnAnnotate: '📍 Annotate', btnThemeL: '🌙 Dark', btnThemeD: '☀ Light',
+    btnList: '☰ Stations', btnLayers: '🗂 Layers', btnShot: '📷 Shot', btnRec: '🎬 Record',
+    btnDeeptop: '🏆 Deepest', btnNation: '🗺 Nation', btnGlb: '⬇ GLB', btnFull: '⛶ Fullscreen',
+    btnSS: '🔌 Screensaver', btnNight: '🌃 Night',
+    gShow: 'Display', gAnalyze: 'Analyze', gScene: 'Scene', gTools: 'Tools & Theme',
     loading: 'Loading 3D engine & network data…',
     note: 'Depths are indicative values from public sources · Coordinates from OpenStreetMap',
     note2: 'Line alignments and depths are indicative; refer to official sources',
@@ -62083,9 +61889,13 @@ function applyLang(){
   const nt = document.getElementById('note-text'); if (nt) nt.textContent = T.note;
   const nt2 = document.getElementById('note-text2'); if (nt2) nt2.textContent = T.note2;
   const lm = document.getElementById('load-msg'); if (lm) lm.textContent = T.loading;
-  const map = { 'btn-depth': T.btnDepth, 'btn-labels': T.btnLabels, 'btn-strata': T.btnStrata,
+  const map = { 'btn-depth-color': T.btnDepth, 'btn-labels': T.btnLabels, 'btn-strata': T.btnStrata,
     'btn-reset': T.btnReset, 'btn-cruise': T.btnCruise, 'btn-trains': T.btnTrains,
-    'btn-timeline': T.btnTimeline, 'btn-profile': T.btnProfile, 'btn-compare': T.btnCompare };
+    'btn-timeline': T.btnTimeline, 'btn-profile': T.btnProfile, 'btn-compare': T.btnCompare,
+    'btn-list-open': T.btnList, 'btn-layers': T.btnLayers, 'btn-screenshot': T.btnShot,
+    'btn-rec': T.btnRec, 'btn-deeptop': T.btnDeeptop, 'btn-nation': T.btnNation,
+    'btn-glb': T.btnGlb, 'btn-fullscreen': T.btnFull, 'btn-ss': T.btnSS, 'btn-night': T.btnNight,
+    'grp-show': T.gShow, 'grp-analyze': T.gAnalyze, 'grp-scene': T.gScene, 'grp-tools': T.gTools };
   Object.entries(map).forEach(([id, txt]) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
   const th = document.getElementById('btn-theme');
   if (th) th.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? T.btnThemeL : T.btnThemeD;
@@ -62096,7 +61906,7 @@ applyLang();
   try { theme = localStorage.getItem('metro3d-theme'); } catch(e){ __recErr('theme.read', e && e.message, 'localStorage'); }
   if (!theme && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
   if (theme === 'light') applyTheme('light');
-  // 深链主题优先：&theme=night（夜景）/ &theme=light（浅色 UI）
+  // 深链主题优先：&theme=night（夜景）/ &theme=light（浅色 UI）/ &theme=dark（强制深色）
   if (state.__initTheme === 'night'){
     state.night = true;
     applyTheme('dark');
@@ -62104,6 +61914,8 @@ applyLang();
     const b = $('btn-night'); if (b) b.classList.add('on');
   } else if (state.__initTheme === 'light'){
     applyTheme('light');
+  } else if (state.__initTheme === 'dark'){
+    applyTheme('dark');
   }
   // 图层 checkbox 与深链状态同步
   document.querySelectorAll('#layer-panel input[data-layer]').forEach(cb => {
@@ -62119,7 +61931,8 @@ rebuild();
   const ln = cs.reduce((s, c) => s + (c.lines || []).length, 0);
   const st = cs.reduce((s, c) => s + (c.lines || []).reduce((x, l) => x + l.stations.length, 0), 0);
   const snap = document.getElementById('data-snapshot');
-  if (snap) snap.textContent = `数据快照 2026-11 · ${cs.length} 城 / ${ln} 线 / ${st} 站`;
+  const gen = (METRO_DATA._meta && METRO_DATA._meta.generated) || '';
+  if (snap) snap.textContent = `数据快照 ${gen} · ${cs.length} 城 / ${ln} 线 / ${st} 站`;
 }
 // 深链：桥梁专题 ?city=bridges&bridge=N（第 N 座桥，0 起）
 try {
@@ -62329,13 +62142,19 @@ if (window.matchMedia('(max-width: 860px)').matches){
       qrImg.style.display = '';
     } catch (e) { qrImg.style.display = 'none'; }
   };
+  const closeShare = () => {
+    panel.classList.remove('show');
+    document.body.classList.remove('share-open');
+    placeCompass();
+  };
   document.getElementById('btn-share').addEventListener('click', () => {
     sync();
+    setListCollapsed(true);
     panel.classList.add('show');
-    $('panel-ctrl').classList.remove('show');
-    $('panel-list').classList.remove('show');
+    document.body.classList.add('share-open');   // v2.6.0：桌面/移动端都收起控制面板，杜绝叠放
+    placeCompass();
   });
-  document.getElementById('sh-close').addEventListener('click', () => panel.classList.remove('show'));
+  document.getElementById('sh-close').addEventListener('click', closeShare);
   document.getElementById('sh-copy').addEventListener('click', async () => {
     const url = location.href;
     let ok = false;
@@ -62396,16 +62215,26 @@ let introFrom, introTo;
     const [px, py, pz, tx, ty, tz] = window.__initCam;
     camera.position.set(px, py, pz);
     controls.target.set(tx, ty, tz);
+    // v2.6.0：深链视角必须压过 buildWorld 排队的 fitAll 飞行与开场动画
+    state.flyTo = null; state.cruise = null; introT = -1; controls.enabled = true;
+    const d = camera.position.distanceTo(controls.target);
+    camera.near = Math.max(0.5, d / 4000); camera.far = Math.max(camera.far, d * 60);
+    camera.updateProjectionMatrix();
     controls.update();
   } else {
+    /* v2.6.0：先把相机吸附到 fitAll 的最终机位，再取它作为开场终点。
+       旧版此时 camera.position 仍是 (0,0,0)，开场动画会先俯冲到城市原点
+       （贴地、标签放大到 200px），再反向飞回总览——每次打开都有 2s 穿模。 */
+    fitAll(true);
+    state.flyTo = null; state.cruise = null;
     if (!__reduceMotion){
-    const dir = new THREE.Vector3(0.15, 0.55, 0.95).normalize();
-    introTo = camera.position.clone();
-    introFrom = world.center.clone().addScaledVector(dir, world.size * 2.2);
-    introFrom.y = world.size * 1.05;
-    camera.position.copy(introFrom);
-    controls.enabled = false;
-    introT = 0;
+      const dir = new THREE.Vector3(0.15, 0.55, 0.95).normalize();
+      introTo = camera.position.clone();
+      introFrom = world.center.clone().addScaledVector(dir, world.size * 2.2);
+      introFrom.y = Math.max(introFrom.y, world.size * 1.05);
+      camera.position.copy(introFrom);
+      controls.enabled = false;
+      introT = 0;
     }
   }
 }
@@ -62447,8 +62276,10 @@ document.getElementById('loading').classList.add('hide');
 (function posterMode(){
   const qp = new URLSearchParams(location.search);
   if (qp.get('poster') !== '1') return;
-  const hide = ['panel-title','panel-ctrl','panel-list','info-card','btn-list-toggle','btn-ctrl-toggle','hint','note'];
+  const hide = ['panel-title','panel-ctrl','panel-list','info-card','btn-list-toggle','btn-ctrl-toggle','btn-list-float','hint','note','compass','tour-card'];
   hide.forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  // v2.6.0：海报模式必须关闭开场动画，否则 introT 会在设置机位后继续覆盖相机
+  introT = -1; controls.enabled = true; state.flyTo = null; state.cruise = null;
 
   const cityId = qp.get('city') || 'shanghai';
   const c = METRO_DATA.cities.find(x => x.id === cityId);
@@ -62458,17 +62289,41 @@ document.getElementById('loading').classList.add('hide');
     populateSelectors();
     rebuild();
   }
+  introT = -1; controls.enabled = true; state.flyTo = null; state.cruise = null;
   controls.autoRotate = false;
   const view = qp.get('view') || 'overview';
   const w = world;
   const THREE_ = window.THREE;
+  // 先放宽轨道距离限制：fitAll 给桥梁全国总览设的 minDistance≈635，会把海报机位推回去
+  controls.minDistance = 1;
+  controls.maxDistance = 1e9;
 
   if (w && w.city && w.city.kind === 'bridges'){
     // 桥梁模式：聚焦指定桥
     const bi = +(qp.get('bridge') || 0);
     if (w.city.bridges && w.city.bridges[bi]) focusBridge(bi);
+    // 海报只保留目标桥，避免相邻大桥（如深中通道）入镜干扰
+    if (w.bridgeGroups) w.bridgeGroups.forEach((g, i) => { g.group.visible = i === bi; });
+    // v2.6.0：海报模式直接落到最终机位（略近于交互视角），不等 1.1s 飞行动画
+    const bg = w.bridgeGroups && w.bridgeGroups[bi];
+    if (bg){
+      const target = bg.center.clone();
+      // 桥塔按垂直夸张放大，取景必须同时容纳塔高（跨山谷桥线网尺度很小、塔很高）
+      const towerUnits = (bg.bridge.towerH || 40) * V_SCALE;
+      const isValley = !!bg.bridge.valley;
+      // 跨山谷桥：侧视展示桥面与谷底高差；跨海/跨江桥：含塔全景
+      target.y = isValley ? (bg.bridge.deckH || 10) + towerUnits * 0.3 : (bg.bridge.deckH || 10) + towerUnits * 0.35;
+      const dist = isValley ? Math.max(bg.size * 3, towerUnits * 2.4, 120)
+                            : Math.max(bg.size * 0.6, towerUnits * 1.15, 60);
+      const dir = (isValley ? new THREE_.Vector3(0.72, 0.32, 0.62) : new THREE_.Vector3(0.32, 0.55, 0.77)).normalize();
+      controls.target.copy(target);
+      camera.position.copy(target.clone().addScaledVector(dir, dist));
+      camera.lookAt(target);
+      controls.update();
+    }
+    state.flyTo = null;
   } else if (w){
-    let target = w.center.clone(), dist = w.size * 0.85;
+    let target = w.center.clone(), dist = w.size * 0.72;
     let dir = new THREE_.Vector3(0.15, 0.55, 0.95).normalize();
     const kx = 111320 * Math.cos(w.origin.lat * Math.PI / 180) * 0.01;
     const kz = 110540 * 0.01;
@@ -62487,7 +62342,7 @@ document.getElementById('loading').classList.add('hide');
       dist = +(qp.get('dist') || 300);
       dir = new THREE_.Vector3(0.62, 0.34, 0.70).normalize();
     } else if (view === 'wide'){    // 更远全景
-      target.y = -20; dist = w.size * 1.05;
+      target.y = -20; dist = w.size * 0.98;
       dir = new THREE_.Vector3(0.18, 0.62, 0.86).normalize();
     }
     controls.target.copy(target);
@@ -62498,19 +62353,33 @@ document.getElementById('loading').classList.add('hide');
     state.cruise = null;
     controls.autoRotate = false;
   }
+  // 海报：雾略减，远景线路颜色更实（仅出图路径生效）
+  if (scene.fog) scene.fog.density *= 0.65;
+  // 海报机位可能比 fitAll 的 minDistance 更近，必须放宽轨道限制，否则 controls.update() 会把相机推回去
+  {
+    const d = camera.position.distanceTo(controls.target);
+    controls.minDistance = 1;
+    controls.maxDistance = Math.max(controls.maxDistance, d * 6);
+    camera.near = Math.max(0.1, d / 4000);
+    camera.far = Math.max(camera.far, d * 80);
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
 
   // 水印
   const wmText = qp.get('wm');
   if (wmText !== '0'){
     const cityName = (world && world.city && world.city.name) || '上海';
+    const isBridges = world && world.city && world.city.kind === 'bridges';
     const lineCnt = (world && world.lines) ? world.lines.length : 0;
     const stCnt = (world && world.lines) ? world.lines.reduce((a,l)=>a+l.stations.length,0) : 0;
     const wm = document.createElement('div');
     wm.id = 'poster-wm';
     // 安全（v2.2.0）：wmsize 来自 URL，必须数字化后再插值——否则可注入 HTML（反射型 XSS）
     const big = Math.min(200, Math.max(8, parseInt(qp.get('wmsize'), 10) || 52));
-    wm.innerHTML = `<div style="font-size:${big}px;font-weight:700;letter-spacing:7px;color:#eaf4ff;line-height:1.18;text-shadow:0 6px 32px rgba(0,0,0,.9)">${esc(cityName)}轨道交通 · 地下三维线网</div>`
-      + `<div style="font-size:${Math.round(+big*0.42)}px;margin-top:14px;color:#9fc0d8;letter-spacing:3px;text-shadow:0 4px 20px rgba(0,0,0,.9)">${lineCnt} 条线路 · ${stCnt} 座车站 · 200× 垂直夸张</div>`;
+    const wmMain = isBridges && !/桥/.test(cityName) ? `${cityName} · 超级桥梁` : cityName + (isBridges ? '' : '轨道交通 · 地下三维线网');
+    wm.innerHTML = `<div style="font-size:${big}px;font-weight:700;letter-spacing:7px;color:#eaf4ff;line-height:1.18;text-shadow:0 6px 32px rgba(0,0,0,.9)">${esc(wmMain)}</div>`
+      + `<div style="font-size:${Math.round(+big*0.42)}px;margin-top:14px;color:#9fc0d8;letter-spacing:3px;text-shadow:0 4px 20px rgba(0,0,0,.9)">${isBridges ? ((world.city.bridges || []).length + ' 座大桥 · 200× 垂直夸张') : (lineCnt + ' 条线路 · ' + stCnt + ' 座车站 · 200× 垂直夸张')}</div>`;
     const pos = qp.get('wmpos') || 'bl';
     const css = { position:'fixed', zIndex:'99', pointerEvents:'none',
       fontFamily:'"PingFang SC","Microsoft YaHei",sans-serif' };
@@ -62537,7 +62406,7 @@ document.getElementById('loading').classList.add('hide');
 })();
 
 /* ---------------- 应用版本与 OTA 清单地址（build.py 注入，勿手改） ---------------- */
-const __APP_VERSION = 'v2.5.1';
+const __APP_VERSION = 'v2.6.0';
 const __OTA_URL = 'https://dexuan.github.io/metro3d/ota-manifest.js';
 
 /* ---------------- OTA 更新提醒（页面端） ---------------- */
@@ -65894,222 +65763,6 @@ GLTFExporter.Utils = {
 window.GLTFExporter = GLTFExporter;
 
 </script>
-</main><script>/*v2wcag*/(function(){
-function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
-function L(r,g,b){return .2126*lin(r/255)+.7152*lin(g/255)+.0722*lin(b/255)}
-function cr(a,b){var x=Math.max(a,b),y=Math.min(a,b);return(x+.05)/(y+.05)}
-// alpha<0.9 视为透明，返回 null。
-// 否则 getComputedStyle 的 "rgba(0,0,0,0)" 会被当成不透明黑色，
-// 导致所有元素误判背景为黑 → 白底文字被"修复"成更深/更亮的白。
-function px(c){if(typeof c!=='string')return null;
- var m=/^color\(srgb\s*([-.0-9]+)\s+([-.0-9]+)\s+([-.0-9]+)(?:\s*\/\s*([-.0-9]+))?/i.exec(c);
- if(m){var a4=m[4]===undefined?1:+m[4];if(a4>1)a4/=255;
-  if(a4<0.9)return null;return[255*+m[1],255*+m[2],255*+m[3]]}
- var r=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(c);
- if(!r)return null;
- var a=r[4]===undefined?1:+r[4];if(a>1)a/=255;
- if(a<0.9)return null;return[+r[1],+r[2],+r[3]]}
-function cols(s){var out=[],re=/rgba?\([^)]*\)|color\(srgb[^)]*\)/gi,m;
- while((m=re.exec(s))){var c=px(m[0]);if(c)out.push(c)}return out}
-// 优先取元素自身的渐变 stops，否则取第一个不透明祖先背景。
-// 🔴 2026-10-13 修订：原实现把 alpha<0.9 的背景一律丢弃，导致自带半透明深底的
-// 元素（PV 徽章 rgba(30,41,59,.72)）被误判成"白底"，白字被推向深灰 → 1.18:1。
-// 现改为：自身上溯收集所有层（含半透明），由远及近按 alpha 逐层合成。
-function bgc(e){var layers=[],n=e,i=0;
- while(n&&i<40){var cs=getComputedStyle(n);
-  if(cs.backgroundImage&&cs.backgroundImage!=='none'){var g=cols(cs.backgroundImage);
-   if(g.length){layers.push({c:g[0],a:1});break}}
-  var m=/rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)(?:\s*[,\s/]\s*([0-9.]+))?/i.exec(cs.backgroundColor);
-  if(m){var a=m[4]===undefined?1:+m[4];if(a>1)a/=255;
-   if(a>=0.999){layers.push({c:[+m[1],+m[2],+m[3]],a:1});break}
-   if(a>0.001){layers.push({c:[+m[1],+m[2],+m[3]],a:a})}}
-  n=n.parentElement;i++}
- if(!layers.length)return null;
- var out=layers[layers.length-1].c;
- for(var j=layers.length-2;j>=0;j--){var t=layers[j],al=t.a;
-  out=[Math.round(t.c[0]*al+out[0]*(1-al)),Math.round(t.c[1]*al+out[1]*(1-al)),Math.round(t.c[2]*al+out[2]*(1-al))]}
- return [out]}
-function sh(c,t,k){return[c[0]+(t[0]-c[0])*k,c[1]+(t[1]-c[1])*k,c[2]+(t[2]-c[2])*k]}
-// 含容器标签：文章正文常把文本直接写在 <div> 里，漏掉就会留下"白底白字"
-var SEL='h1,h2,h3,h4,h5,h6,p,li,span,td,th,dt,dd,small,strong,b,em,i,u,cite,q,blockquote,figcaption,code,a,div,section,article,figure,summary,details,hgroup,header,footer,main,aside,caption,tbody,thead,button,label,nav,time,mark,del,ins,kbd,samp,output';
-var CAP=1000;
-function fix(){
- var ls=document.querySelectorAll(SEL),c=0;
- for(var k=0;k<ls.length;k++){
-  if(c>=CAP)break;
-  var e=ls[k];
-  // v10: no skip for data-wcag
-  if(e.offsetWidth<1||e.offsetHeight<1)continue;
-  if(!e.textContent.trim())continue;
-  var cs=getComputedStyle(e);
-  /* 🔴 自身正在过渡 background-color/color 时，读到的背景是中间态，必然误判
-     （.style-btn 的 background-color .14s 就曾把 #e8ecf1 误推向 #747679）。
-     ⚠️ 必须放在 cs 声明之后 —— 放在之前会 ReferenceError 让整个 fix() 崩掉。 */
-  {var tp=(cs.transitionProperty||'');
-   if((tp==='all'||tp.indexOf('background-color')>=0||tp.indexOf('color')>=0)
-       &&(parseFloat(cs.transitionDuration)||0)>0)continue;}
-  var tc=px(cs.color);if(!tc)continue;
-  var bg=bgc(e);if(!bg)continue;
-  var la=L(tc[0],tc[1],tc[2]);
-  var bgL=[];
-  for(var j=0;j<bg.length;j++)bgL.push(L(bg[j][0],bg[j][1],bg[j][2]));
-  // 取所有背景候选中的最劣对比度（保守）
-  var wr=99;
-  for(j=0;j<bgL.length;j++){var q=cr(la,bgL[j]);if(q<wr)wr=q}
-  var fs=parseFloat(cs.fontSize),fw=parseFloat(cs.fontWeight)||400;
-  var big=fs>=18.66||(fs>=14&&fw>=700);
-  var thr=big?3:4.5;
-  if(wr>=thr)continue;
-  // 双向搜索：向黑 / 向白，取改动最小且对全部背景色都达标的那一档。
-  // v4 的错误在于用 wl>la 猜方向 —— 当文字与背景同为浅色时
-  // 该启发式会把浅字继续推白，形成"白底白字"。
-  var best=null;
-  var dirs=[[0,0,0],[255,255,255]];
-  for(var d=0;d<2&&!best;d++){
-   for(var kk=0.05;kk<=1.0001;kk+=0.05){
-    // 关键：必须用"取整后"的色值判定。真实渲染的是整数 rgb()，
-    // 若用浮点值判定达标、输出时才 Math.round，会掉到阈值下方 0.02 左右。
-    var f=sh(tc,dirs[d],kk);
-    var ri=[Math.round(f[0]),Math.round(f[1]),Math.round(f[2])];
-    var lf=L(ri[0],ri[1],ri[2]),ok=true;
-    for(j=0;j<bgL.length;j++){if(cr(lf,bgL[j])<thr){ok=false;break}}
-    if(ok){best={f:ri,k:kk};break}
-   }
-  }
-  if(!best){
-   // 极值兜底：黑/白两端中最终对比度更高的方向
-   var k1=0,k2=0;
-   for(j=0;j<bgL.length;j++){
-    var a1=cr(L(0,0,0),bgL[j]),a2=cr(L(255,255,255),bgL[j]);
-    k1=k1?Math.min(k1,a1):a1;k2=k2?Math.min(k2,a2):a2}
-   best={f:k1>=k2?[0,0,0]:[255,255,255],k:1};
-  }
-  (window.__wclog=window.__wclog||[]).push({t:e.tagName,
-   txt:((e.childNodes[0]&&e.childNodes[0].nodeType===3)?e.childNodes[0].textContent:'').trim().slice(0,12),
-   fs:cs.fontSize,fw:cs.fontWeight,big:big,orig:cs.color,
-   bg:bg.map(function(b){return b.join(',')}).join('|'),
-   wr:+wr.toFixed(2),thr:thr,k:+best.k.toFixed(2),
-   now:best.f.map(function(v){return Math.round(v)}).join(',')});
-  e.setAttribute('data-wcprev',e.style.color||'');
-  e.setAttribute('data-wcimp',e.style.getPropertyPriority('color')||'');
-  e.setAttribute('data-wcag','1');c++;
-  e.style.setProperty('color','rgb('+best.f[0]+','+best.f[1]+','+best.f[2]+')','important');
- }
-}
-function reset(){var ls=document.querySelectorAll('[data-wcag]');
- for(var k=0;k<ls.length;k++){var e=ls[k];
-  var p=e.getAttribute('data-wcprev')||'';
-  if(p)e.style.setProperty('color',p,e.getAttribute('data-wcimp')||'');
-  else e.style.removeProperty('color');
-  e.removeAttribute('data-wcag')}
- window.__wclog=null}
-var rt=false;
-/* 🔴 2026-10-12→13：原去抖 0ms。主题切换时带 transition 的元素
-   （如 .style-btn 的 background-color .14s）会处在过渡中间态，
-   getComputedStyle 返回浅色背景 → 把浅色文字误推向深灰（#e8ecf1 → #747679）。
-   380ms 覆盖常见过渡时长。 */
-function go(){if(rt)return;rt=true;
- setTimeout(function(){rt=false;fix()},380)}
-if(document.readyState==='complete')go();
-else window.addEventListener('load',go);
-setTimeout(go,1200);
-new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){
- if(ms[i].attributeName==='data-theme'){reset();go();return}}})
- .observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-})();</script><script>/*v2style3*/(function(){var KS=['tech','minimal','warm','pro'];var NM={tech:'科技',minimal:'极简',warm:'暖阳',pro:'暗夜'};var KEY='aihot_style_v1';function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return KS.indexOf(v)>=0?v:'tech';}function paint(k){var ls=document.querySelectorAll('[data-v2-style-label]');for(var i=0;i<ls.length;i++){ls[i].textContent=NM[k]||k;var pb=ls[i].closest('button');if(pb)pb.setAttribute('aria-label','🎨'+(NM[k]||k)+' · 切换主题风格');}}function apply(k){document.documentElement.setAttribute('data-style',k);try{localStorage.setItem(KEY,k);}catch(e){}paint(k);var bs=document.querySelectorAll('[data-v2-style-btn],[data-v2-style-label]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('title','主题风格（当前：'+NM[k]+'）');}}function next(){var i=KS.indexOf(cur());apply(KS[(i+1)%KS.length]);}apply(cur());var own=document.querySelector('[data-v2-style-btn]');if(own){own.removeAttribute('aria-haspopup');own.removeAttribute('aria-expanded');own.addEventListener('click',next);own.setAttribute('title','主题风格（当前：'+NM[cur()]+'）');return;}function mk(cls){var b=document.createElement('button');b.className=cls;b.id=cls;b.type='button';b.setAttribute('aria-label','🎨'+NM[cur()]+' · 切换主题风格');b.title='主题风格';var ic=document.createElement('span');ic.setAttribute('aria-hidden','true');ic.textContent='\uD83C\uDFA8';var tx=document.createElement('span');tx.className='v2-fab-txt';tx.setAttribute('data-v2-style-label','');b.appendChild(ic);b.appendChild(tx);b.addEventListener('click',next);return b;}var bar=document.querySelector('.v2-topbar');if(bar){bar.appendChild(mk('v2-topbar-style'));}document.body.appendChild(mk('v2-style-fab'));paint(cur());try{(function(){var mq=window.matchMedia&&window.matchMedia('(max-width:900px)');if(!mq)return;var fit=function(){var on=mq.matches;var fab=document.querySelector('.v2-style-fab');var top=document.querySelector('.v2-topbar-style');if(fab){fab.style.minWidth='44px';fab.style.minHeight='44px';fab.style.height='44px';fab.style.width='44px';fab.style.padding='0';fab.style.boxSizing='border-box';fab.style.flexShrink='0';fab.style.display='inline-flex';fab.style.alignItems='center';fab.style.justifyContent='center';}if(top){top.style.minHeight='44px';top.style.padding='0 14px';top.style.boxSizing='border-box';top.style.display=on?'none':'';}};fit();if(mq.addEventListener)mq.addEventListener('change',fit);else if(mq.addListener)mq.addListener(fit);})();}catch(e){}})();</script><button id="v2-theme-fab" type="button" aria-label="切换深浅色" title="切换深浅色">🌗</button><script>/*v2theme-fab*/(function(){var b=document.getElementById('v2-theme-fab');if(!b)return;var IC={auto:'🌗',light:'☀️',dark:'🌙'};function cur(){var m=document.documentElement.getAttribute('data-theme-mode')||'auto';if(m!=='light'&&m!=='dark')m='auto';return m;}function paint(){var m=cur();b.textContent=IC[m]||'🌗';}function apply(m){var t=(m==='light'||m==='dark')?m:((window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark');var d=document.documentElement;d.setAttribute('data-theme-mode',m);d.setAttribute('data-theme',t);try{localStorage.setItem('aihot_theme_v3',m);}catch(e){}paint();}b.addEventListener('click',function(){var seq=['auto','light','dark'];var i=seq.indexOf(cur());apply(seq[(i+1)%3]);});paint();})();</script><button id="v2-home-fab" type="button" onclick="history.length>1 ? history.back() : location.href=&apos;/web/&apos;" title="返回上一页" aria-label="返回上一页"><span class="v2-fab-ico" aria-hidden="true">←</span><span class="v2-fab-txt">返回</span></button><style id="v2-read-css">#v2-progress{position:fixed!important;top:0!important;left:0!important;right:0!important;height:3px!important;z-index:9997!important;pointer-events:none!important;margin:0!important;padding:0!important;opacity:0;transition:opacity .2s ease;background:transparent!important}#v2-progress.is-on{opacity:1}#v2-progress>i{display:block!important;height:100%!important;width:0;margin:0!important;background:var(--accent,#4f46e5);transition:width .08s linear}#v2-progress.is-done>i{background:var(--success,#34d399)}#v2-resume{position:fixed!important;left:calc(env(safe-area-inset-left) + 16px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important;z-index:9999!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.16))}#v2-resume:hover{border-color:var(--accent,#4f46e5);color:var(--accent,#4f46e5)}#v2-resume .v2-resume-ico{font-size:14px;line-height:1}#v2-resume[hidden]{display:none!important}#v2-share-fab{position:fixed!important;right:calc(env(safe-area-inset-right) + 68px)!important;bottom:calc(env(safe-area-inset-bottom) + 68px)!important;z-index:9999!important;width:44px;height:44px;display:inline-flex!important;align-items:center;justify-content:center;padding:0!important;border-radius:22px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:color-mix(in srgb,var(--card,#fff) 88%,transparent);color:var(--text,#111);cursor:pointer;box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.18));transition:transform .15s ease}#v2-share-fab:hover{transform:translateY(-2px)}#v2-share-fab svg{width:19px;height:19px;display:block}.v2-toc{margin:18px 0 22px;border:1px solid var(--border-strong,rgba(128,128,128,.28));border-radius:12px;background:var(--card-2,var(--card,#fff));overflow:hidden}.v2-toc>details>summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--text,#111);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}.v2-toc>details>summary::-webkit-details-marker{display:none}.v2-toc>details>summary::before{content:"\25B8";color:var(--accent,#4f46e5);font-size:12px;transition:transform .15s;display:inline-block}.v2-toc>details[open]>summary::before{transform:rotate(90deg)}.v2-toc-n{font-weight:500;font-size:12px;color:var(--text3,#777);margin-left:auto}.v2-toc.is-done>details>summary::after{content:"\2713 \5DF2\8BFB\5B8C";font-size:12px;font-weight:700;color:var(--success,#34d399);margin-left:8px;flex-shrink:0}.v2-toc ol{margin:0;padding:0 14px 12px 30px;max-height:40vh;overflow:auto}.v2-toc li{margin:3px 0;font-size:13px;line-height:1.6}.v2-toc li.lv3{margin-left:16px;font-size:12.5px;opacity:.92}.v2-toc a{color:var(--text2,#555)!important;text-decoration:none}.v2-toc a:hover{color:var(--accent,#4f46e5)!important;text-decoration:underline}.v2-toc a.is-cur{color:var(--accent,#4f46e5)!important;font-weight:700}.v2-toast{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 96px)!important;transform:translate(-50%,8px);z-index:10000;padding:10px 16px;border-radius:999px;background:rgba(20,20,24,.94);color:#fff;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:80vw;text-align:center}.v2-toast.is-on{opacity:1;transform:translate(-50%,0)}.v2-share-fb{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);z-index:10001;width:min(420px,88vw);padding:16px;border-radius:14px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--card,#fff);color:var(--text,#111);box-shadow:0 18px 50px rgba(0,0,0,.35)}.v2-share-fb-hd{font-size:13px;font-weight:700;margin-bottom:10px}.v2-share-fb-inp{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:var(--bg-2,#f4f5f6);color:var(--text,#111);font:inherit;font-size:12.5px}.v2-share-fb-x{margin-top:10px;width:100%;min-height:38px;border-radius:8px;cursor:pointer;border:1px solid var(--border-strong,rgba(128,128,128,.3));background:transparent;color:var(--text,#111);font:inherit;font-size:13px;font-weight:600}@media (max-width:719px){#v2-resume{width:44px!important;min-height:44px!important;padding:0!important}#v2-resume .v2-resume-t{display:none}}@media print{#v2-progress,#v2-resume,#v2-share-fab,.v2-toast,.v2-share-fb,.v2-toc{display:none!important}}</style><div id="v2-progress" aria-hidden="true"><i></i></div><button id="v2-resume" type="button" hidden aria-label="继续上次阅读位置" title="继续上次阅读位置"><span class="v2-resume-ico" aria-hidden="true">↩</span><span class="v2-resume-t">继续阅读</span></button><button id="v2-share-fab" type="button" aria-label="分享本页" title="分享本页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11"/><path d="M8 8l4-4 4 4"/></svg></button><script>/*v2read*/(function(){if(window.__v2ReadInited)return;window.__v2ReadInited=1;var doc=document,html=doc.documentElement;var bar=doc.getElementById('v2-progress'),fill=bar?bar.querySelector('i'):null;var chip=doc.getElementById('v2-resume'),sbtn=doc.getElementById('v2-share-fab');var KEY='aihot_readpos_v1',DKEY='aihot_readdone_v1';var path=location.pathname||'/';var store={},done={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}try{done=JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){done={}}try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}function escT(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}function mY(){return Math.max(0,(html.scrollHeight||0)-(window.innerHeight||0))}function cY(){return window.pageYOffset||html.scrollTop||0}function sv(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}function svD(){try{localStorage.setItem(DKEY,JSON.stringify(done))}catch(e){}}function toast(m){var t=doc.createElement('div');t.className='v2-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;doc.body.appendChild(t);setTimeout(function(){t.classList.add('is-on')},10);setTimeout(function(){t.classList.remove('is-on');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},260)},1900)}function copyTxt(s){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);return new Promise(function(res,rej){try{var ta=doc.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.top='-9999px';ta.style.opacity='0';doc.body.appendChild(ta);ta.select();var ok=doc.execCommand('copy');if(ta.parentNode)ta.parentNode.removeChild(ta);ok?res():rej(new Error('x'))}catch(e){rej(e)}})}var secs=[],curIdx=-2,tocEl=null;function buildToc(){if(doc.querySelector('.v2-toc'))return;var root=doc.querySelector('main')||doc.body;if(!root)return;var raw=root.querySelectorAll('h2,h3'),items=[];for(var i=0;i<raw.length;i++){var h=raw[i];if(h.closest('.v2-toc'))continue;var t=(h.textContent||'').replace(/\s+/g,' ').trim();if(!t||t.length>90)continue;items.push({el:h,lv:(h.tagName==='H2'?2:3),txt:t})}var n2=0;for(var k=0;k<items.length;k++){if(items[k].lv===2)n2++}if(n2<3)return;if(items.length>40)items=items.slice(0,40);var ol='';for(var j=0;j<items.length;j++){var it=items[j];if(!it.el.id)it.el.id='v2sec-'+(j+1);it.el.style.scrollMarginTop='56px';ol+='<li class="'+(it.lv===3?'lv3':'lv2')+'"><a href="#'+it.el.id+'">'+escT(it.txt)+'</a></li>'}var nav=doc.createElement('nav');nav.className='v2-toc';nav.setAttribute('aria-label','本文目录');nav.innerHTML='<details open><summary>本文目录<span class="v2-toc-n">'+items.length+' 节</span></summary><ol>'+ol+'</ol></details>';items[0].el.parentNode.insertBefore(nav,items[0].el);var links=nav.querySelectorAll('li a');tocEl=nav;for(var m=0;m<items.length;m++)secs.push({el:items[m].el,link:links[m]});nav.addEventListener('click',function(e){var a=(e.target&&e.target.closest)?e.target.closest('a[href^="#"]'):null;if(!a)return;var id=a.getAttribute('href').slice(1),tg=doc.getElementById(id);if(!tg)return;e.preventDefault();var y=tg.getBoundingClientRect().top+cY()-56;try{window.scrollTo({top:y,behavior:'instant'})}catch(err){window.scrollTo(0,y)}try{if(history.replaceState)history.replaceState(null,'','#'+id)}catch(err){}})}function markCur(){if(!secs.length)return;var y=cY()+80,idx=-1;for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top+cY()<=y)idx=i;else break}if(idx===curIdx)return;curIdx=idx;for(var j=0;j<secs.length;j++)secs[j].link.classList.toggle('is-cur',j===idx)}var raf=0,tS=0,wasDone=false;function calc(){raf=0;var m=mY(),y=cY(),p=m>0?Math.min(1,y/m):0;if(fill)fill.style.width=(p*100).toFixed(2)+'%';if(bar){bar.classList.toggle('is-on',y>4);var atEnd=m>0&&(y>=m-40);bar.classList.toggle('is-done',atEnd);if(tocEl)tocEl.classList.toggle('is-done',atEnd);if(atEnd&&!wasDone){wasDone=true;done[path]=Date.now();svD();if(chip)chip.hidden=true}}markCur()}function onScroll(){if(!raf)raf=window.requestAnimationFrame(calc)}function savePos(){tS=0;var m=mY(),y=cY();if(m<600)return;if(y<200){if(store[path]){delete store[path];sv()}return}var pv=store[path];if(pv&&Math.abs((pv.y||0)-y)<200)return;store[path]={y:Math.round(y),p:+(y/m).toFixed(3),t:Date.now()};sv()}window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('scroll',function(){if(tS)clearTimeout(tS);tS=setTimeout(savePos,700)},{passive:true});function offerResume(){if(!chip)return;var r=store[path];if(!r||!r.y||r.y<300)return;if(mY()<600)return;if(Math.abs(cY()-r.y)<300)return;chip.hidden=false;chip.addEventListener('click',function(){try{window.scrollTo({top:r.y,behavior:'instant'})}catch(e){window.scrollTo(0,r.y)}chip.hidden=true})}function showFb(){var old=doc.getElementById('v2-share-fb');if(old&&old.parentNode)old.parentNode.removeChild(old);var box=doc.createElement('div');box.id='v2-share-fb';box.className='v2-share-fb';var hd=doc.createElement('div');hd.className='v2-share-fb-hd';hd.textContent='复制下面的链接分享';var inp=doc.createElement('input');inp.className='v2-share-fb-inp';inp.readOnly=true;inp.value=location.href;inp.setAttribute('aria-label','本页链接');var x=doc.createElement('button');x.className='v2-share-fb-x';x.type='button';x.textContent='关闭';box.appendChild(hd);box.appendChild(inp);box.appendChild(x);doc.body.appendChild(box);setTimeout(function(){try{inp.focus();inp.select()}catch(e){}},60);x.addEventListener('click',function(){if(box.parentNode)box.parentNode.removeChild(box)})}function doCopy(){copyTxt(location.href).then(function(){toast('链接已复制，可粘贴分享')}).catch(function(){toast('复制失败，请手动复制下方链接');showFb()})}if(sbtn)sbtn.addEventListener('click',function(){var url=location.href,title=(doc.title||'').trim();if(navigator.share){try{navigator.share({title:title,url:url}).catch(function(){doCopy()});return}catch(e){}}doCopy()});function boot(){try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}buildToc();calc();setTimeout(offerResume,700)}if(doc.readyState==='loading'){doc.addEventListener('DOMContentLoaded',boot)}else{boot()}})()</script><script>/*v2gridfix*/
-(function(){
-  if(window.__v2gf) return; window.__v2gf=1;
-  function isGrid(el){
-    var d=getComputedStyle(el).display;
-    return d.indexOf('grid')===0 && d.indexOf('inline')<0;
-  }
-  function fix(){
-    if(window.innerWidth>719) return;
-    var grids=[];
-    (function walk(e){
-      for(var i=0;i<e.children.length;i++){
-        var c=e.children[i];
-        if(c.tagName==='STYLE'||c.tagName==='SCRIPT'||c.tagName==='TEMPLATE') continue;
-        if(isGrid(c)) grids.push(c);
-        walk(c);
-      }
-    })(document.body);
-    for(var g=0;g<grids.length;g++){
-      var el=grids[g];
-      if(el.getAttribute('data-v2gf')==='1') continue;
-      var cs=getComputedStyle(el);
-      var gtc=cs.gridTemplateColumns;
-      if(!gtc||gtc==='none') continue;
-      if(gtc.split(/\s+/).filter(Boolean).length<=1) continue;
-      var gr=el.getBoundingClientRect();
-      if(gr.width<=0) continue;
-      var padR=parseFloat(cs.paddingRight)||0;
-      var limit=gr.right-padR+2;
-      var over=false;
-      (function scan(e,d){
-        if(over||d>4) return;
-        for(var i=0;i<e.children.length;i++){
-          var ch=e.children[i];
-          if(ch.tagName==='STYLE'||ch.tagName==='SCRIPT'||ch.tagName==='TEMPLATE') continue;
-          var ccs=getComputedStyle(ch);
-          if(ccs.display==='none'||ccs.visibility==='hidden'||ccs.position==='fixed') continue;
-          var r=ch.getBoundingClientRect();
-          if(r.width>0&&r.height>0&&r.right>limit){
-            var anc=ch.parentElement, clipped=false;
-            while(anc&&anc!==el){
-              var o=getComputedStyle(anc).overflowX;
-              if(o==='hidden'||o==='auto'||o==='scroll'){clipped=true;break;}
-              anc=anc.parentElement;
-            }
-            if(!clipped){ over=true; return; }
-          }
-          scan(ch,d+1);
-          if(over) return;
-        }
-      })(el,0);
-      if(over) el.setAttribute('data-v2gf','1');
-    }
-  }
-  function boot(){ fix(); setTimeout(fix,120); setTimeout(fix,600); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
-  else boot();
-  var tm=null;
-  window.addEventListener('resize',function(){
-    if(tm) clearTimeout(tm);
-    tm=setTimeout(function(){
-      if(window.innerWidth>719) return;
-      var m=document.querySelectorAll('[data-v2gf="1"]');
-      for(var i=0;i<m.length;i++) m[i].removeAttribute('data-v2gf');
-      fix();
-    },200);
-  },{passive:true});
-})()</script><script>/*v2darkfix*/(function(){
-  if(window.__v2DarkFix){return}window.__v2DarkFix=1;
-  function lum(c){
-    var m=/rgba?\(([^)]+)\)/.exec(c||'');if(!m)return null;
-    var p=m[1].split(',').map(Number);
-    var a=p.length>3?p[3]:1;if(a<0.5)return null;
-    return (p[0]||0)*0.299+(p[1]||0)*0.587+(p[2]||0)*0.114;
-  }
-  function fix(){
-    if(document.documentElement.getAttribute('data-theme')!=='dark')return;
-    var all=document.querySelectorAll('body *');
-    for(var i=0;i<all.length;i++){
-      var el=all[i];
-      if(el.id&&el.id.indexOf('v2-')===0)continue;          /* 不动注入层自己的控件 */
-      if(el.closest&&el.closest('.v2-toast,.v2-share-fb'))continue;
-      var cs=getComputedStyle(el);
-      var l=lum(cs.backgroundColor);
-      if(l===null||l<=200)continue;
-      el.style.setProperty('background-color','#171c22','important');
-      var cl=lum(cs.color);
-      if(cl!==null&&cl<80){el.style.setProperty('color','#e8ecf1','important')}
-    }
-  }
-  setTimeout(fix,0);
-  try{
-    new MutationObserver(fix).observe(document.documentElement,
-      {attributes:true,attributeFilter:['data-theme']});
-  }catch(e){}
-})()</script><script>/*v2newtab*/(function(){if(window.__v2NewTabInited)return;window.__v2NewTabInited=1;document.addEventListener('click',function(ev){if(window.innerWidth<720)return;var t=ev.target;var a=t&&t.closest?t.closest('a[data-v2-newtab]'):null;if(!a){var u=t&&t.closest?t.closest('a[href^="/web/mp-"]'):null;if(u&&/\.html(\?|#|$)/.test(u.getAttribute('href')||''))a=u}if(!a)return;if(a.getAttribute('target'))return;if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||ev.button!==0)return;var mk=a.getAttribute('data-v2-newtab');if(mk!==null&&mk!=='1')return;a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer')},true)})()</script></body>
+</main>
+</body>
 </html>

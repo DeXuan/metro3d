@@ -47,7 +47,7 @@ server {
 }
 ```
 
-**性能提示**：`index.html` 原始 2.3MB，gzip 后约 490KB。务必开启 gzip 或 brotli。
+**性能提示**：`index.html` 原始 2.6MB，gzip 后约 577KB。务必开启 gzip 或 brotli。
 
 ## 五、一键部署脚本
 
@@ -86,7 +86,7 @@ location = /index.html {
 |---|---|
 | 页面空白 | 检查浏览器控制台；确认 WebGL 可用；确认 gzip 未损坏文件 |
 | 中文乱码 | 确保 HTTP 响应头 `Content-Type: text/html; charset=utf-8` |
-| 加载慢 | 开启 gzip/brotli（体积可降至 ~490KB） |
+| 加载慢 | 开启 gzip/brotli（体积可降至 ~577KB） |
 | 移动端卡顿 | 降低「垂直夸张」或关闭「站点标注」 |
 
 

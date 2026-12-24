@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Metro 3D · 浏览器端核心回归（E1–E12）
+ * Metro 3D · 浏览器端核心回归（E1–E16）
  *
  * 断言对象一律是「可观测状态」：window.__diag()、DOM 文本/显隐、URL。
  * 不做实现细节断言（内部变量、three.js 对象结构），因此允许渲染层重构。
@@ -300,6 +300,79 @@ test('E11 无静默崩溃：多步交互全程零 pageerror / console.error / __
   expect((await diag(page)).errors, '__diag().errors 环形缓冲应为空').toEqual([]);
 });
 
+test('E13 开场俯冲：相机全程不回弹到原点，落点与线网尺度匹配（v2.6.0）', async ({ page }) => {
+  await boot(page);
+
+  // 旧版 bug：开场动画把相机甩到 (0,1,1) 再飞回，画面先贴地再拉远。
+  // 采样 __diag().world.cam，全程距原点必须远大于 0（城市线网以原点附近为中心）。
+  const dists = [];
+  for (let i = 0; i < 12; i++) {
+    const d = await page.evaluate(() => {
+      const w = window.__diag().world;
+      return w && w.cam ? Math.round(Math.hypot(w.cam[0], w.cam[1], w.cam[2])) : null;
+    });
+    if (d != null) dists.push(d);
+    await page.waitForTimeout(150);
+  }
+  expect(dists.length, '应能读到相机位置').toBeGreaterThan(4);
+  expect(Math.min(...dists), `相机不得贴地回弹（采样 ${dists.join(' → ')}）`).toBeGreaterThan(150);
+
+  await page.waitForTimeout(1_500);
+  const w = (await diag(page)).world;
+  expect(w, '线网应就绪').toBeTruthy();
+  const dist = Math.hypot(...w.cam);
+  expect(dist, '落点距离应在 0.5~1.5 倍线网尺度之间').toBeGreaterThan(w.size * 0.5);
+  expect(dist).toBeLessThan(w.size * 1.5);
+});
+
+test('E14 标签：屏幕恒定尺寸 + 贪心避让生效（v2.6.0）', async ({ page }) => {
+  await boot(page);
+  await page.waitForTimeout(2_500);   // 等开场俯冲结束、标签 LOD 稳定
+
+  const s = await page.evaluate(() => window.__lblDbg || null);
+  expect(s, '标签避让诊断钩子应可用').toBeTruthy();
+  expect(s.cand, '总览应有一批候选标签').toBeGreaterThan(30);
+  expect(s.placed, '同屏最多放置 140 个标签').toBeLessThanOrEqual(140);
+  expect(s.hidden, '密集区域必须有标签让位').toBeGreaterThan(0);
+  expect(s.placed + s.hidden, '候选数应等于放置数 + 让位数').toBe(s.cand);
+});
+
+test('E15 面板互斥：站点列表不压控制面板，深埋榜/分享打开时控制面板收起（v2.6.0）', async ({ page }) => {
+  await boot(page);
+
+  const rect = id => page.evaluate(i => {
+    const el = document.getElementById(i);
+    if (!el || getComputedStyle(el).display === 'none') return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y, r: r.right, b: r.bottom };
+  }, id);
+  const overlap = (a, b) => (a && b) ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.x, b.x)) *
+                                    Math.max(0, Math.min(a.b, b.b) - Math.max(a.y, b.y)) : 0;
+
+  await page.click('#btn-list-open');
+  await expect(page.locator('#panel-list')).toBeVisible();
+  const list = await rect('panel-list'), ctrl = await rect('panel-ctrl');
+  expect(overlap(list, ctrl), '站点列表不得压住控制面板').toBe(0);
+
+  await page.click('#btn-deeptop');
+  await expect(page.locator('#deeptop-panel')).toBeVisible();
+  // 桌面端深埋榜与控制面板并排显示，只要互不压盖即可（移动端是底部抽屉）
+  const dt = await rect('deeptop-panel');
+  expect(overlap(dt, await rect('panel-title')), '深埋榜不得压住标题面板').toBe(0);
+  expect(overlap(dt, await rect('panel-ctrl')), '深埋榜不得压住控制面板').toBe(0);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#deeptop-panel')).toBeHidden();
+
+  await page.click('#btn-share');
+  await expect(page.locator('#share-panel')).toBeVisible();
+  await expect(page.locator('#panel-ctrl'), '分享面板打开时控制面板应让位').toBeHidden();
+  const sp = await rect('share-panel');
+  expect(overlap(sp, await rect('panel-title')), '分享面板不得压住标题面板').toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#share-panel')).toBeHidden();
+});
+
 test('E12 移动端冒烟：引导可关闭、无横向溢出、全国星图可进入', async ({ page }) => {
   await boot(page);
 
@@ -332,4 +405,29 @@ test('E12 移动端冒烟：引导可关闭、无横向溢出、全国星图可�
   await page.click('#btn-nation');
   await expect.poll(async () => (await diag(page)).nation, { timeout: 10_000 }).toBe(true);
   await expect(page.locator('#nation-time')).toBeVisible();
+});
+
+test('E16 移动端抽屉：选站后自动收起，信息卡可见，浮钮让位（v2.6.0）', async ({ page }) => {
+  await boot(page);
+
+  await page.click('#btn-list-toggle');
+  await expect(page.locator('#panel-list')).toBeVisible();
+  // 抽屉打开时，罗盘与「视图」浮钮会压住抽屉 → 必须隐藏（v2.6.0）
+  await expect(page.locator('#compass')).toBeHidden();
+  await expect(page.locator('#btn-ctrl-toggle')).toBeHidden();
+  await expect(page.locator('body')).toHaveClass(/list-open/);
+
+  await page.locator('#st-list .grp-head').first().click();
+  await page.locator('#st-list .st-row').first().click();
+
+  await expect(page.locator('#panel-list'), '选站后抽屉应自动收起').toBeHidden();
+  await expect(page.locator('body')).not.toHaveClass(/list-open/);
+  await expect(page.locator('#info-card')).toBeVisible();
+  await expect(page.locator('#compass'), '抽屉收起后罗盘恢复').toBeVisible();
+
+  const m = await page.evaluate(() => ({
+    sw: document.documentElement.scrollWidth,
+    cw: document.documentElement.clientWidth,
+  }));
+  expect(m.sw, '选站后不应横向溢出').toBeLessThanOrEqual(m.cw + 2);
 });

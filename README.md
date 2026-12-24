@@ -16,7 +16,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Single File](https://img.shields.io/badge/build-single%20HTML-blue)]()
 [![Cities](https://img.shields.io/badge/cities-53-green)]()
-[![Lines](https://img.shields.io/badge/lines-374-orange)]()
+[![Lines](https://img.shields.io/badge/lines-377-orange)]()
 
 <p align="center">
   <img src="docs/screenshots/hero.gif" width="88%" alt="项目动览"><br>
@@ -39,6 +39,14 @@
 <p align="center">
   <img src="docs/screenshots/overview-wide.jpg" width="88%" alt="全网俯瞰"><br>
   <sub>高俯视角 · 线网结构一览</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/interface-desktop.jpg" width="66%" alt="桌面界面">
+  <img src="docs/screenshots/interface-mobile.png" width="22%" alt="移动端界面">
+</p>
+<p align="center">
+  <sub>桌面端：控制面板「显示 / 分析 / 场景 / 工具与外观」四组 + 站点列表 · 移动端：底部抽屉</sub>
 </p>
 
 ---
@@ -71,7 +79,7 @@
 | 键盘快捷键 | `/` 搜索 · `R` 复位视角 · `T` 列车开关 · `Esc` 逐层关闭面板 |
 | 视角深链 | 拖拽/缩放后 URL 自动带 `&cam=` 参数，分享即还原视角 |
 | 无障碍 | 支持 `prefers-reduced-motion`（关闭自转/飘雪/流光/飞机盘旋，`&rm=0/1` 可强制覆盖）· 图标按钮均有 aria-label |
-| 场景状态深链 | `&theme=night/light` · `&layers=tombs,railways,...`——七维状态全部直达 |
+| 场景状态深链 | `&theme=night/light/dark` · `&layers=tombs,railways,...`——七维状态全部直达 |
 | 车次信息 | 点击任意列车 → 线路 / 方向 / 当前区间 / 进度条 |
 | 屏保模式 | `🔌` 一键 / 90 秒空闲自动 / `&ss=1`——自转 + 全城轮播，展厅大屏即插即用 |
 | 季节飘雪 | 哈尔滨 / 长春 / 乌鲁木齐 / 沈阳自动飘雪 |
@@ -79,13 +87,13 @@
 
 ### 地理参考
 
-- **45 城水系**：长江、黄河、黄浦江、汾河、洛河、钱塘江、珠江、大连湾、胶州湾、维多利亚港等
+- **46 城水系**：长江、黄河、黄浦江、汾河、洛河、钱塘江、珠江、大连湾、胶州湾、维多利亚港等
 - 河流逐字标注（大江大字、小河小字，沿河道排布，屏幕字号恒定）
-- **65 座地标建筑**（29 城）：东方明珠、上海中心、广州塔、台北 101、中银大厦等，12 种造型（电视塔/扭转塔/开瓶器/斗拱/城堡/门形双塔/仿古…）
+- **99 座地标建筑**（30 城）：东方明珠、上海中心、广州塔、台北 101、中银大厦等，12 种造型（电视塔/扭转塔/开瓶器/斗拱/城堡/门形双塔/仿古…）
 
 ### 高铁网络
 
-24 条全国干线（京沪 / 京广 / 沪昆 / 徐兰 / 沪蓉 / 哈大 / 杭深 / 台湾高铁…）按城市自动截取境内段——**50 城**铺满银白色高铁轨迹与白色高速列车（仅澳门真实无高铁），高铁站以金色方块标注并与地铁换乘站连线；时间轴模式下按各干线开通年份显隐。
+24 条全国干线（京沪 / 京广 / 沪昆 / 徐兰 / 沪蓉 / 哈大 / 杭深 / 台湾高铁…）按城市自动截取境内段——**51 城**铺满银白色高铁轨迹与白色高速列车（仅澳门真实无高铁），高铁站以金色方块标注并与地铁换乘站连线；时间轴模式下按各干线开通年份显隐。
 
 ### 超级桥梁专题
 
@@ -121,13 +129,14 @@ python -m http.server 8000
 | 指标 | 数值 |
 |---|---|
 | 城市 | **53**（中国大陆 51 + 台北/桃园/高雄/澳门/香港） |
-| 线路 | **374** |
-| 站点（站次） | **8164** |
-| 换乘站 | 2237 站次（27.4%） |
-| 水系 | 45 城 |
-| 地标 | 65 座（29 城） |
-| 越江标记 | 39 处（11 城） |
-| 单文件体积 | 2.3 MB（gzip 后约 490 KB） |
+| 线路 | **377** |
+| 站点（站次） | **8180** |
+| 换乘站 | 2241 站次（27.4%） |
+| 水系 | 46 城 |
+| 地标 | 99 座（30 城） |
+| 越江标记 | 47 处（19 城） |
+| 机场枢纽 | 26 座（23 城） |
+| 单文件体积 | 2.6 MB（gzip 后约 577 KB） |
 
 内置技术栈：Three.js r160（MIT）单文件内联，无构建步骤、无依赖安装。
 
@@ -137,21 +146,27 @@ python -m http.server 8000
 
 ```
 metro3d/
-├── index.html              # ★ 完整应用（单文件，2.3MB，含内联引擎与数据）
+├── index.html              # ★ 完整应用（单文件，2.6MB，含内联引擎与数据）
 ├── lib/
 │   ├── three.module.js     # Three.js r160 源码（内联来源，便于升级）
 │   └── addons/controls/OrbitControls.js
+├── src/
+│   └── app.js              # ★ 业务代码（构建时内联进 index.html）
 ├── data/
-│   ├── metro_all.json      # ★ 全量数据（53 城 / 374 线 / 8164 站）
+│   ├── metro_all.json      # ★ 全量数据（53 城 / 377 线 / 8180 站）
+│   ├── build.py            # 构建：内联 src/app.js、同步版本徽章、生成 OTA 清单
+│   ├── check_data.py       # 数据质量自检（CI）
+│   ├── check_html.py       # HTML/资源结构体检（CI）
+│   ├── check_errors.py     # 静默失败门禁（CI）
 │   ├── gen_coords.py       # 上海站点坐标生成
 │   ├── gen_lines.py        # 上海线路数据生成（含高架/深度规则）
 │   ├── gen_cities.py       # 北京/南京/郑州/洛阳数据生成
-│   ├── gen30.py            # 30 城数据生成（需自备高德原始 JSON）
-│   ├── gen_tw_mo.py        # 台北/桃园/高雄/澳门手工数据
 │   ├── refine_depth.py     # 埋深精修（换乘加深/近水加深/端头浅埋）
 │   ├── fill_transfers.py   # 换乘关系推导（同名站跨线聚合）
 │   ├── add_landmarks*.py   # 地标数据
+│   ├── make_gif.py         # 文档动图生成
 │   └── ...
+├── e2e/                    # Playwright 回归（E1–E16 + 视觉 V1–V4）
 ├── docs/
 │   └── screenshots/        # 文档配图（压缩版）
 ├── poster/                 # 宣传图（本地生成，git 忽略 8K 大图）

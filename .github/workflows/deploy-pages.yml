@@ -27,10 +27,15 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: 准备站点文件（只发布运行产物，不含源码/数据脚本）
+        run: |
+          mkdir -p dist
+          cp index.html manifest.json sw.js version.json ota-manifest.js dist/
+          cp -r icons dist/icons
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: 'dist'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

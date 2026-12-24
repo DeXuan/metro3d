@@ -10,6 +10,12 @@ MIT License - Copyright (c) 2026 DeXuan
 """
 import io, json, os, sys
 
+# Windows 控制台默认 GBK，无法编码 ✓ 等符号 → 替换而非崩溃（检查逻辑不变）
+try:
+    sys.stdout.reconfigure(errors='replace')
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 d = json.load(io.open(os.path.join(ROOT, 'data', 'metro_all.json'), encoding='utf-8'))
 
@@ -141,10 +147,12 @@ for c in d['cities']:
         if b.get('year') is not None and not isinstance(b.get('year'), int):
             issues.append(f"{bw}: year 必须是整数（实际 {type(b.get('year')).__name__}）")
 
-print('数据自检：城市 %d / 线路 %d / 站点 %d' % (
-    len(d['cities']),
-    sum(len(c.get('lines', [])) for c in d['cities']),
-    sum(len(l['stations']) for c in d['cities'] for l in c.get('lines', []))))
+metro = [c for c in d['cities'] if c.get('kind') != 'bridges']
+print('数据自检：城市 %d / 线路 %d / 站点 %d / 桥梁 %d 座' % (
+    len(metro),
+    sum(len(c.get('lines', [])) for c in metro),
+    sum(len(l['stations']) for c in metro for l in c.get('lines', [])),
+    sum(len(c.get('bridges', [])) for c in d['cities'] if c.get('kind') == 'bridges')))
 if issues:
     print('发现问题 %d 处：' % len(issues))
     for i in issues[:30]:

@@ -27,7 +27,9 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/metro3d-standalone.html
-          zip -q dist/metro3d-site.zip index.html README.md README.en.md LICENSE CHANGELOG.md
+          zip -q dist/metro3d-site.zip index.html manifest.json sw.js version.json ota-manifest.js \
+            README.md README.en.md LICENSE CHANGELOG.md
+          zip -qr dist/metro3d-site.zip icons
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:

@@ -32,15 +32,15 @@ module.exports = defineConfig({
   },
   projects: [
     {
-      // 桌面：E1–E11 核心用例
+      // 桌面：E1–E11、E13–E15 核心用例
       name: 'chromium',
-      grepInvert: /E12/,
+      grepInvert: /E1[26]/,
       use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } },
     },
     {
-      // 移动端：仅 E12 冒烟（Chromium 内核 + 移动视口）
+      // 移动端：E12 / E16 冒烟（Chromium 内核 + 移动视口）
       name: 'mobile',
-      grep: /E12/,
+      grep: /E1[26]/,
       use: {
         browserName: 'chromium',
         viewport: { width: 390, height: 844 },

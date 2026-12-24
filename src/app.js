@@ -24,6 +24,7 @@ window.__diag = () => ({
   sceneTheme: (() => { try { return __sceneTheme; } catch(_) { return null; } })(),
   scenePal: (() => { try { const P = SCENE_THEME[__sceneTheme]; return { tubeMix: P.tubeMix, gridOp: P.gridOp, fogD: P.fogD, ring: P.ring }; } catch(_) { return null; } })(),
   world: (() => { try { return world ? { lines: world.lines.length, size: Math.round(world.size), cam: [camera.position.x, camera.position.y, camera.position.z].map(v => Math.round(v)) } : null; } catch(_) { return null; } })(),
+  fog: (() => { try { return scene.fog ? { d: scene.fog.density, c: scene.fog.color.getHexString() } : null; } catch(_) { return null; } })(),
 });
 
 /* =====================================================================
@@ -96,7 +97,7 @@ const state = {
   focusLineId: '__all__',        // '__all__' 或线路 id
   depthColor: false,
   labels: true,
-  strata: true,
+  strata: false,
   selectedIdx: -1,
   focusIdx: -1,                  // 当前 focus 线路在线路数组中的下标
   trains: true,                 // 列车模拟
@@ -186,21 +187,38 @@ function shadeColor(css, f){
   return `rgb(${Math.round(((n >> 16) & 255) * f)},${Math.round(((n >> 8) & 255) * f)},${Math.round((n & 255) * f)})`;
 }
 
+function fitFont(ctx, text, weight, size, maxW){
+  // 长站名/桥名缩字号以适配 300px 画布，避免文字被裁切
+  let s = size;
+  ctx.font = `${weight} ${s}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  let w = ctx.measureText(text).width;
+  while (w > maxW && s > 13){
+    s -= 1;
+    ctx.font = `${weight} ${s}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    w = ctx.measureText(text).width;
+  }
+  return w;
+}
+
 function paintLabelSurface(ctx, W, H, main, sub, subColor, light){
   ctx.clearRect(0, 0, W, H);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '600 30px "PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.lineWidth = 5; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(3,8,16,.85)';
-  ctx.strokeText(main, W / 2, 30);
-  ctx.fillStyle = light ? '#16283c' : '#f0f7ff';
-  ctx.fillText(main, W / 2, 30);
+  let w = 0;
+  if (main){
+    w = Math.max(w, fitFont(ctx, main, 600, 30, W - 16));
+    ctx.lineWidth = 5; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(3,8,16,.85)';
+    ctx.strokeText(main, W / 2, 30);
+    ctx.fillStyle = light ? '#16283c' : '#f0f7ff';
+    ctx.fillText(main, W / 2, 30);
+  }
   if (sub){
-    ctx.font = '500 22px "PingFang SC","Microsoft YaHei",sans-serif';
+    w = Math.max(w, fitFont(ctx, sub, 500, 22, W - 16));
     ctx.lineWidth = 4; ctx.strokeStyle = light ? 'rgba(255,255,255,.95)' : 'rgba(3,8,16,.85)';
     ctx.strokeText(sub, W / 2, 66);
-    ctx.fillStyle = light ? shadeColor(subColor, 0.55) : subColor;
+    ctx.fillStyle = light ? shadeColor(subColor, 0.45) : subColor;
     ctx.fillText(sub, W / 2, 66);
   }
+  return w;
 }
 
 function makeLabel(main, sub, subColor){
@@ -209,7 +227,7 @@ function makeLabel(main, sub, subColor){
   cv.width = W*dpr; cv.height = H*dpr;
   const ctx = cv.getContext('2d');
   ctx.scale(dpr, dpr);
-  paintLabelSurface(ctx, W, H, main, sub, subColor, __sceneTheme === 'light');
+  const textW = paintLabelSurface(ctx, W, H, main, sub, subColor, __sceneTheme === 'light');
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -217,6 +235,7 @@ function makeLabel(main, sub, subColor){
   sp.renderOrder = 900;   // 标签始终渲染在最上层，避免被建筑/管线遮挡
   sp.scale.set(16.5, 5.3, 1);
   sp.userData.labelText = { main, sub, subColor };
+  sp.userData.textW = Math.min(W, Math.max(40, textW + 10));   // 画布内文字实际宽度（px）
   return sp;
 }
 
@@ -702,14 +721,14 @@ function buildOneBridge(b, origin, bi){
     const wD = Math.min(wSize * 0.55, 200);
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(wSize, wD),
-      new THREE.MeshBasicMaterial({ color: 0x14507a, transparent: true, opacity: 0.42, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.55, depthWrite: false }));
     water.rotation.x = -Math.PI / 2;
     const mid0 = curve.getPointAt(0.5);
     water.position.set(mid0.x, -1.5, mid0.z);
     water.renderOrder = 0;
     grp.add(water);
     // 水面波纹线（横向淡色线条，营造水面感）
-    const rippleMat = new THREE.LineBasicMaterial({ color: 0x6db8e0, transparent: true, opacity: 0.18 });
+    const rippleMat = new THREE.LineBasicMaterial({ color: 0x6db8e0, transparent: true, opacity: 0.25 });
     const mid = curve.getPointAt(0.5);
     for (let k = -2; k <= 2; k++){
       if (k === 0) continue;
@@ -1015,13 +1034,19 @@ function buildWorld(doFit = true){
     const cx = (pMin.x+pMax.x)/2, cz = (pMin.z+pMax.z)/2;
     const sx = pMax.x-pMin.x, sz = pMax.z-pMin.z;
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(sx+140, sz+140),
-      new THREE.MeshBasicMaterial({ color: 0x0d1c30, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }));
+    // v2.6.0：地面/网格扩展到线网 3 倍以上，让远边缘落在雾里（原尺寸仅比线网大 140，
+    // 相机取景时会看到一块悬空的“浮岛”边缘）
+    // v2.6.0：地面延伸到雾外（原尺寸仅比线网大 140，取景时能看到悬空“浮岛”边缘）；
+    // 网格只铺在线网周边，形成一张“底板”，远处交给雾渐隐
+    // v2.6.0：地面/网格延伸到雾外（竖屏取景距离约为桌面的 3 倍，地面必须足够大才不会露边）
+    const gW = Math.max(sx, sz) * 40 + 4000;
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(gW, gW),
+      new THREE.MeshBasicMaterial({ color: 0x0d1c30, side: THREE.DoubleSide, depthWrite: false }));
     ground.material.userData.themeRole = 'ground';
     ground.rotation.x = -Math.PI/2; ground.position.set(cx,0,cz); ground.renderOrder = 2;
     grouped.add(ground);
 
-    const grid = new THREE.GridHelper(Math.max(sx,sz)+160, 96, 0x1d3a5c, 0x112640);
+    const grid = new THREE.GridHelper(gW, Math.min(1600, Math.max(96, Math.round(gW / 12))), 0x112640, 0x112640);
     grid.material.transparent = true; grid.material.opacity = .5;
     grid.material.userData.themeRole = 'grid';
     grid.position.set(cx, 0.02, cz);
@@ -1034,18 +1059,20 @@ function buildWorld(doFit = true){
     const trn = buildCityTerrain(city, origin);
     if (trn){ poiGroups.terrain.add(trn); worldTerrainGroup = trn; }
 
+    const span = (() => {
+      // 仅按线路站点计算尺度（河流/建筑群不参与取景，否则小城市相机过远）
+      let a = Infinity, b = -Infinity, c2 = Infinity, d2 = -Infinity;
+      lines.forEach(l => l.stations.forEach(s => {
+        const p = project(s.lng, s.lat, origin);
+        a = Math.min(a, p.x); b = Math.max(b, p.x);
+        c2 = Math.min(c2, p.z); d2 = Math.max(d2, p.z);
+      }));
+      return { x: Math.max(b - a, 50), z: Math.max(d2 - c2, 50) };
+    })();
     world = { city, lines, origin, root, grouped, poiGroups, landmarkGroup: worldLandmarkGroup, terrainGroup: worldTerrainGroup, center: new THREE.Vector3(cx,0,cz),
       size: Math.max(sx,sz),
-      lineSize: (() => {
-        // 仅按线路站点计算尺度（河流/建筑群不参与取景，否则小城市相机过远）
-        let a = Infinity, b = -Infinity, c2 = Infinity, d2 = -Infinity;
-        lines.forEach(l => l.stations.forEach(s => {
-          const p = project(s.lng, s.lat, origin);
-          a = Math.min(a, p.x); b = Math.max(b, p.x);
-          c2 = Math.min(c2, p.z); d2 = Math.max(d2, p.z);
-        }));
-        return Math.max(b - a, d2 - c2, 50);
-      })() };
+      spanX: span.x, spanZ: span.z,
+      lineSize: Math.max(span.x, span.z) };
     root.add(grouped);
   }
 
@@ -1072,7 +1099,7 @@ function buildWorld(doFit = true){
   // 地层参考面（全市，-10/-20/-30m）
   const strataGroup = new THREE.Group();
   [[10,0x1d4a3a],[20,0x1d3a58],[30,0x3a2450]].forEach(([d,c]) => {
-    const pm = new THREE.Mesh(new THREE.PlaneGeometry(world.size+220, world.size+220),
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(world.size*12 + 2000, world.size*12 + 2000),
       new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false }));
     pm.rotation.x = -Math.PI/2;
     pm.position.set(world.center.x, -d*V_SCALE, world.center.z);
@@ -1357,14 +1384,39 @@ function fitAll(instant){
     return;
   }
   const w = world;
-  let target = w.center.clone(), size = w.lineSize || w.size;
+  let target = w.center.clone();
+  let spanX = w.spanX || w.lineSize || w.size;
+  let spanZ = w.spanZ || w.lineSize || w.size;
   if (state.focusIdx >= 0){
     const lg = lineGroups[state.focusIdx];
-    if (lg){ target = lg.center.clone(); size = lg.size; }
+    if (lg){
+      target = lg.center.clone();
+      // v2.6.0：聚焦线路按自身包围盒取景（原先只取最大跨度，东西向线路在竖屏被裁切）
+      let a = Infinity, b = -Infinity, c2 = Infinity, d2 = -Infinity;
+      lg.line.stations.forEach(s => {
+        const p = project(s.lng, s.lat, w.origin);
+        a = Math.min(a, p.x); b = Math.max(b, p.x);
+        c2 = Math.min(c2, p.z); d2 = Math.max(d2, p.z);
+      });
+      spanX = Math.max(b - a, 30); spanZ = Math.max(d2 - c2, 30);
+    }
   }
-  target.y = -V_SCALE * 9;
-  const dist = size * 0.85;
-  const dir = new THREE.Vector3(0.15, 0.58, 0.92).normalize();
+  const size = Math.max(spanX, spanZ, 50);
+  target.y = -V_SCALE * 5;
+  const dir = new THREE.Vector3(0.12, 0.72, 0.68).normalize();
+  /* v2.6.0：按视口宽高比取景（横向/纵向分别求所需距离取大值）。
+     旧实现只用 size*0.85，竖屏 390px 宽时线路网被裁到 3.5 倍宽度。
+     pitchSin 用于补偿俯视角下的纵深压缩。 */
+  const vFov = camera.fov * Math.PI / 180;
+  const aspect = Math.max(0.35, innerWidth / Math.max(320, innerHeight));
+  const hTan = Math.tan(vFov / 2) * aspect;
+  const vTan = Math.tan(vFov / 2);
+  const pitchSin = Math.max(0.35, dir.y);
+  const dH = (spanX / 2) / hTan / 0.86;
+  const dV = (spanZ * pitchSin / 2) / vTan / 0.72;
+  const dist = Math.max(dH, dV, size * 0.55) * 1.02;
+  __fitDist = dist;
+  if (scene.fog) scene.fog.density = fogDensityFor(__sceneTheme);
   const camPos = target.clone().addScaledVector(dir, dist);
   controls.target.copy(target);
   if (instant){
@@ -1425,7 +1477,7 @@ function populateSelectors(){
       opts.push(`<option value="${lineObjKey(l)}">${l.name} · ${l.loop ? '环线' : l.from + '—' + l.to}</option>`);
     });
   }
-  selLine.innerHTML = opts.join('') + '<option disabled>更多线路 · 敬请期待</option>';
+  selLine.innerHTML = opts.join('');
   selCity.value = state.cityId;
   selLine.value = state.focusLineId;
 }
@@ -1440,6 +1492,7 @@ function updateStats(){
     $('stat-line').innerHTML = `<b>中国超级桥梁</b> · ${bs.length} 座 · 跨海 ${crossSea} · 跨江 ${crossRiver} · 跨山谷 ${crossValley}<br>` +
       `点击桥梁查看三维效果与工程数据`;
     $('btn-list-toggle').textContent = `桥梁 ${bs.length}`;
+    const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `☰ 桥梁 ${bs.length}`;
     const fc = $('float-count'); if (fc) fc.textContent = bs.length;
     return;
   }
@@ -1453,8 +1506,9 @@ function updateStats(){
     ? `<b>${focus.name}</b> · ${focus.loop ? '环线' : focus.from + ' ↔ ' + focus.to} · 约 ${focus.lengthKm} km<br>` +
       `${focus.stations.length} 站 · 线路色 <span style="color:${focus.color}">■</span>（深度为示意值）`
     : `<b>${w.city.name}轨道交通线网</b> · ${w.lines.length} 条线路 · ${totalSt} 座车站<br>` +
-      `全线地下埋深示意 0~${maxDepth || MAX_DEPTH_M} m · 点击线路可聚焦查看`;
+      `全线地下埋深示意 0~${maxDepth || MAX_DEPTH_M} m<br>点击线路可聚焦查看`;
   $('btn-list-toggle').textContent = `站点 ${totalSt}`;
+  const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `☰ 站点 ${focus ? focus.stations.length : totalSt}`;
   const fc = $('float-count'); if (fc) fc.textContent = focus ? focus.stations.length : totalSt;
 }
 
@@ -1497,42 +1551,59 @@ function updateLegend(){
   });
 }
 
+/* v2.6.0：换乘文案统一（列表/信息卡同一套，消除「换 3/15」「（3线）」「换乘 12号线」三套写法） */
+function transferLineList(st){
+  return (st.transfer || []).map(t => /^[0-9]+$/.test(t) ? t + '号线' : t);
+}
+function transferText(st, compact){
+  const list = transferLineList(st);
+  if (!list.length) return '';
+  return compact ? '换乘 ' + list.map(t => t.replace('号线', '')).join('·') + ' 线'
+                 : '换乘 ' + list.join('、');
+}
+
 function buildUIList(){
   const box = $('st-list');
   box.innerHTML = '';
   const w = world;
+  if (!w || !w.city){ box.innerHTML = '<div class="st-empty">场景未就绪</div>'; return; }
   // 桥梁主题：桥列表
   if (w.city.kind === 'bridges'){
     w.city.bridges.forEach((b, i) => {
       const row = document.createElement('button');
       row.className = 'st-row';
-      row.innerHTML = `<span class="st-idx">${String(i+1).padStart(2,'0')}</span>
+      row.innerHTML = `<span class="st-line" style="background:${b.color}"></span>
+        <span class="st-idx">${String(i+1).padStart(2,'0')}</span>
         <span class="st-name">${b.name}</span>
         <span class="st-tr">${b.cat}</span>
-        <span class="st-depth" style="color:${b.color}">${b.lenKm}km</span>`;
+        <span class="st-depth">${b.lenKm}km</span>`;
       row.addEventListener('click', () => focusBridge(i));
       box.appendChild(row);
     });
     return;
   }
+  if (!w.lines || !w.lines.length){ box.innerHTML = '<div class="st-empty">暂无线路数据</div>'; return; }
   const focus = state.focusIdx >= 0 ? [w.lines[state.focusIdx]] : w.lines;
   focus.forEach(line => {
     const gHead = document.createElement('button');
     gHead.className = 'grp-head';
-    gHead.innerHTML = `<i style="background:${line.color}"></i><span>${line.name} · ${line.stations.length}站</span><b>${line.from}—${line.to}</b>`;
+    const ends = line.loop ? '环线' : line.from + '—' + line.to;
+    gHead.innerHTML = `<i style="background:${line.color}"></i><span>${line.name} · ${line.stations.length}站</span><b title="${ends}">${ends}</b>`;
     if (state.focusIdx >= 0){
       gHead.classList.add('open');
       const b = document.createElement('div');
       b.className = 'grp-body'; b.dataset.g = lineObjKey(line);
+      if (!line.stations.length) b.innerHTML = '<div class="st-empty">该线路暂无站点数据</div>';
       line.stations.forEach((st,j) => {
         const row = document.createElement('button');
         row.className = 'st-row'; row.dataset.idx = j; row.dataset.line = lineObjKey(line);
         const dTxt = st.type==='elevated' ? `↑${st.height}m` : st.type==='ground' ? '地面' : `−${st.depth}m`;
-        const dCol = '#' + (state.depthColor ? depthColor(st._elev) : new THREE.Color(line.color)).getHexString();
         const nTr = (st.transfer || []).length;
-        row.innerHTML = `<span class="st-idx">${String(j+1).padStart(2,'0')}</span>
-          <span class="st-name">${st.name}${nTr ? `<b style="color:#7fd4ff;font-weight:400">（${nTr + 1}线）</b>` : ''}</span>
-          <span class="st-depth" style="color:${dCol}">${dTxt}</span>`;
+        row.innerHTML = `<span class="st-line" style="background:${line.color}"></span>
+          <span class="st-idx">${String(j+1).padStart(2,'0')}</span>
+          <span class="st-name">${st.name}</span>
+          ${nTr ? `<span class="st-tr" title="${esc(transferText(st))}">换 ${nTr}</span>` : ''}
+          <span class="st-depth">${dTxt}</span>`;
         row.addEventListener('click', () => focusStation(line, j));
         b.appendChild(row);
       });
@@ -1547,15 +1618,17 @@ function buildUIList(){
       else {
         const b = document.createElement('div');
         b.className = 'grp-body'; b.dataset.g = lineObjKey(line);
+        if (!line.stations.length) b.innerHTML = '<div class="st-empty">该线路暂无站点数据</div>';
         line.stations.forEach((st,j) => {
           const row = document.createElement('button');
           row.className = 'st-row'; row.dataset.idx = j; row.dataset.line = lineObjKey(line);
           const dTxt = st.type==='elevated' ? `↑${st.height}m` : st.type==='ground' ? '地面' : `−${st.depth}m`;
-          const dCol = '#' + (state.depthColor ? depthColor(st._elev) : new THREE.Color(line.color)).getHexString();
-          row.innerHTML = `<span class="st-idx">${String(j+1).padStart(2,'0')}</span>
+          const nTr = (st.transfer || []).length;
+          row.innerHTML = `<span class="st-line" style="background:${line.color}"></span>
+            <span class="st-idx">${String(j+1).padStart(2,'0')}</span>
             <span class="st-name">${st.name}</span>
-            ${st.transfer && !state.depthColor ? `<span class="st-tr">换 ${st.transfer.join('/')}</span>` : ''}
-            <span class="st-depth" style="color:${dCol}">${dTxt}</span>`;
+            ${nTr && !state.depthColor ? `<span class="st-tr" title="${esc(transferText(st))}">换 ${nTr}</span>` : ''}
+            <span class="st-depth">${dTxt}</span>`;
           row.addEventListener('click', () => focusStation(state.focusIdx >= 0 ? line : chooseLineByStation(line,j), j));
           b.appendChild(row);
         });
@@ -1576,12 +1649,14 @@ function focusStation(lineObj, idx){
   $('sel-line').value = state.focusLineId;
   state.selectedIdx = idx;
   state.selectedLine = lineObj.id;
+  if (isMobile()) setListCollapsed(true);      // v2.6.0：选站后收起抽屉，信息卡完整可读
   rebuild(true);
   const lg = lineGroups.find(g => g.line === lineObj);
   const pos = project(st.lng, st.lat, world.origin);
   const size = lg ? lg.size : world.size;
   const target = new THREE.Vector3(pos.x, st._elev*V_SCALE*0.5, pos.z);
-  const camPos = target.clone().add(new THREE.Vector3(size*0.06, size*0.055, size*0.075));
+  // v2.6.0：原偏移 size*0.06 让相机贴脸，标签放大到 200px+ 互相压盖
+  const camPos = target.clone().add(new THREE.Vector3(size*0.26, size*0.19, size*0.32));
   state.flyTo = { from: camera.position.clone(), to: camPos, fromT: controls.target.clone(), toT: target, t: 0 };
   showInfoCard(lineObj, idx);
 }
@@ -1592,7 +1667,7 @@ function showInfoCard(line, i){
   $('ic-name').textContent = st.name + '站';
   const chips = [`<span class="chip ${st.type==='elevated'?'e':st.type==='ground'?'u':'u'}">${st.type==='elevated'?'高架车站':st.type==='ground'?'地面车站':'地下车站'}</span>`,
                  `<span class="chip t" style="border-color:${line.color};color:${line.color}">${line.name}</span>`];
-  if (st.transfer) chips.push(`<span class="chip t">换乘 ${st.transfer.map(t=>/^[0-9]+$/.test(t)?t+'号线':t).join(' · ')}</span>`);
+  if (st.transfer) chips.push(`<span class="chip t">${transferText(st)}</span>`);
   $('ic-chips').innerHTML = chips.join('');
   if (st.type==='elevated'){
     $('ic-depth').innerHTML = `轨面高 <b>+${st.height}</b> m（高架段）`;
@@ -1733,6 +1808,7 @@ $('sel-city').addEventListener('change', e => {
     rc = [c.id, ...rc.filter(x => x !== c.id)].slice(0, 3);
     localStorage.setItem('metro3d-recent', JSON.stringify(rc)); } catch(err){ __recErr('recent.save', err && err.message, 'localStorage'); }
   state.cityId = c.id; state.focusLineId = '__all__';
+  state.selectedIdx = -1; profileUserHide = false;
   document.getElementById('info-card').classList.remove('show');
   populateSelectors(); rebuild();
 });
@@ -1744,12 +1820,24 @@ $('sel-line').addEventListener('change', e => {
     return;
   }
   state.focusLineId = v;
+  state.selectedIdx = -1; profileUserHide = false;
   rebuild();
 });
 
 function rebuild(keepCamera){
   stopCruise();
   buildWorld(!keepCamera);
+  tuneCityLights();
+}
+
+/* v2.6.0：桥梁专题是孤立模型，v2.5 调暗环境光后桥体偏暗 → 桥梁城市单独提亮 */
+function tuneCityLights(){
+  if (!world || !world.city || !ambLight) return;
+  const P = SCENE_THEME[__sceneTheme] || SCENE_THEME.dark;
+  const b = world.city.kind === 'bridges' ? 1.8 : 1;
+  ambLight.intensity = P.ambI * b;
+  if (hemiLight) hemiLight.intensity = P.hemiI * (b > 1 ? 1.4 : 1);
+  if (dirLight) dirLight.intensity = P.dirI * (b > 1 ? 1.45 : 1);
 }
 
 let vscaleTimer = null;
@@ -1808,29 +1896,53 @@ $('btn-timeline').addEventListener('click', e => {
 $('tl-slider').addEventListener('input', e => {
   applyTimeline(+e.target.value);
 });
-$('btn-reset').addEventListener('click', () => {
+function resetView(){
   stopCruise();
-  fitAll(false);
+  state.focusLineId = '__all__';
+  state.selectedIdx = -1;
+  state.selectedLine = null;
+  profileUserHide = false;
+  $('sel-line').value = '__all__';
+  $('info-card').classList.remove('show');
+  // v2.6.0：重置 = 回到全网总览（旧版保留线路聚焦，R 永远回不到全城）
+  if (state.focusIdx >= 0 || timelineOn){ rebuild(); }
+  else { fitAll(false); }
+  updateProfile();
+}
+$('btn-reset').addEventListener('click', resetView);
+$('ic-close').addEventListener('click', () => {
   $('info-card').classList.remove('show');
   state.selectedIdx = -1;
+  profileUserHide = true;
+  updateProfile();
 });
-$('ic-close').addEventListener('click', () => $('info-card').classList.remove('show'));
 /* 站点面板折叠（桌面默认收起，避免遮挡三维视图；移动端保持底部抽屉） */
 const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 function setListCollapsed(v){
-  const panel = $('panel-list'), floatBtn = $('btn-list-float');
+  state.listCollapsed = v;
+  const panel = $('panel-list');
   if (isMobile()){
     panel.classList.remove('collapsed');
     panel.classList.toggle('show', !v);
-    floatBtn.style.display = 'none';
+    document.body.classList.toggle('list-open', !v);
+    const cb = $('btn-list-collapse');
+    if (cb){ cb.textContent = '✕'; cb.setAttribute('aria-label', '收起站点列表'); }
   } else {
     panel.classList.remove('show');
     panel.classList.toggle('collapsed', v);
-    floatBtn.style.display = v ? 'flex' : 'none';
+    document.body.classList.remove('list-open');
+    const cb = $('btn-list-collapse');
+    if (cb){ cb.textContent = '›'; cb.setAttribute('aria-label', '收起站点列表'); }
   }
+  const openBtn = $('btn-list-open');
+  if (openBtn) openBtn.classList.toggle('on', !v);
+  const floatBtn = $('btn-list-float');
+  if (floatBtn) floatBtn.style.display = 'none';   // v2.6.0：入口并入控制面板，消除浮钮压住按钮
+  placeCompass();
 }
 $('btn-list-collapse').addEventListener('click', () => setListCollapsed(true));
 $('btn-list-float').addEventListener('click', () => setListCollapsed(false));
+$('btn-list-open').addEventListener('click', () => setListCollapsed(!state.listCollapsed));
 addEventListener('resize', () => setListCollapsed(state.listCollapsed));
 
 $('btn-list-toggle').addEventListener('click', () => {
@@ -1839,8 +1951,9 @@ $('btn-list-toggle').addEventListener('click', () => {
   $('panel-ctrl').classList.remove('show');
 });
 $('btn-ctrl-toggle').addEventListener('click', () => {
-  $('panel-ctrl').classList.toggle('show');
-  $('panel-list').classList.remove('show');
+  const open = !$('panel-ctrl').classList.contains('show');
+  setListCollapsed(true);              // v2.6.0：先收起抽屉，避免 list-open 残留导致浮钮/罗盘仍隐藏
+  $('panel-ctrl').classList.toggle('show', open);
 });
 
 /* 沿线巡航（聚焦线路） */
@@ -2145,8 +2258,8 @@ const SCENE_THEME = {
            sky: ['#0c1729', '#04070d'] },
   light: { clear: 0xf4f8fb, ground: 0xeef3f8, rail: 0x3d5266, railEm: 0x22303e,
            buildings: 0xa9bccd, buildingsEm: 0x000000, buildingsEmI: 0, hsrTrain: 0x33445a,
-           fog: 0xe9f0f6, fogD: .00032, gridOp: .22, ring: 0x22303e, tubeMix: .52,
-           tubeEmI: .12, markerEmI: .20, shadowOp: .34, flowOp: .24,
+           fog: 0xc9d7e5, fogD: .00055, gridOp: .2, ring: 0x22303e, tubeMix: .72,
+           tubeEmI: .12, markerEmI: .20, shadowOp: .42, flowOp: .24,
            amb: 0xffffff, ambI: .40, dir: 0xfff3e2, dirI: .90,
            hemi: 0xffffff, hemiG: 0xd3dde8, hemiI: .38, fill: 0xdfe9f4, fillI: .13,
            sky: ['#f2f7fb', '#c6d6e5'] },
@@ -2159,6 +2272,14 @@ const SCENE_THEME = {
            sky: ['#08112a', '#03050c'] },
 };
 let __sceneTheme = 'dark';
+// v2.6.0：雾密度按取景距离缩放——竖屏取景距离约为桌面 3 倍，固定密度会把整座城市雾化。
+// 以桌面典型取景 780 为基准，任何屏幕在“取景距离”处的雾占比都约为 17%。
+let __fitDist = 0;
+function fogDensityFor(theme){
+  const P = SCENE_THEME[theme] || SCENE_THEME.dark;
+  const d = __fitDist || 780;
+  return Math.max(0.00004, P.fogD * Math.min(1.8, Math.max(0.18, 780 / d)));
+}
 function applyLayers(){
   const pg = (world || {}).poiGroups;
   if (!pg) return;
@@ -2396,6 +2517,7 @@ function __deeptopOpen(){
       const r = __deeptopRows[+el.dataset.i];
       if (!r) return;
       $('deeptop-panel').classList.remove('show');
+      placeCompass();
       searchGo({ type: 'st', name: r.name, cityId: r.cityId, li: r.li, si: r.si, color: '' });
     };
     [...list.querySelectorAll('.dt-row')].forEach(el => {
@@ -2410,7 +2532,9 @@ function __deeptopOpen(){
     list.dataset.built = '1';
   }
   $('deeptop-panel').classList.add('show');
+  setListCollapsed(true);
   $('panel-ctrl').classList.remove('show');
+  placeCompass();
   // K3（v2.2.0）：焦点移入首个条目，关闭时归还触发按钮
   const first = list.querySelector('.dt-row');
   if (first) setTimeout(() => first.focus(), 30);
@@ -2418,6 +2542,7 @@ function __deeptopOpen(){
 $('btn-deeptop').addEventListener('click', __deeptopOpen);
 $('dt-close').addEventListener('click', () => {
   $('deeptop-panel').classList.remove('show');
+  placeCompass();
   $('btn-deeptop').focus();      // K3：焦点归还触发按钮
 });
 
@@ -2476,6 +2601,7 @@ function nationGlowSprite(r){
 function buildNationScene(){
   nationGroup = new THREE.Group();
   nationCityHits = [];
+  const natLight = __sceneTheme === 'light';   // v2.6.0：浅色星图配色
   // 1) 星空底（上半球）
   {
     const N = 1500, pos = new Float32Array(N * 3);
@@ -2490,7 +2616,8 @@ function buildNationScene(){
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     nationGroup.add(new THREE.Points(g, new THREE.PointsMaterial({
-      color: 0x9fc8ee, size: 2.4, sizeAttenuation: true, transparent: true, opacity: .5 })));
+      color: natLight ? 0x7d99b5 : 0x9fc8ee, size: 2.4, sizeAttenuation: true, transparent: true,
+      opacity: natLight ? .35 : .5 })));
   }
   // 2) 城市微缩线网：一次遍历取质心/包围盒，二阶段布点
   //    v2.1.0 生长史：线段/站点按「建成年份」分桶（5 年一桶），
@@ -2539,6 +2666,7 @@ function buildNationScene(){
     const k = size / Math.max(spanLng * 85, spanLat * 85);      // 归一化到目标尺寸
     c.lines.forEach(l => {
       C.set(l.color || '#4FC2E8');
+      if (natLight) C.multiplyScalar(0.62);   // 浅底压暗，提高对比度
       const B = bucketGet(bucketOf(l.opened));
       let prev = null;
       l.stations.forEach(st => {
@@ -2686,7 +2814,7 @@ function enterNation(){
   camera.updateProjectionMatrix();
   $('btn-nation').textContent = '↩ 返回城市';
   $('btn-nation').classList.add('on');
-  $('stat-line').innerHTML = '<b>🌌 中国地铁星图</b> · 54 城同时在线<br>'
+  $('stat-line').innerHTML = '<b>🌌 中国地铁星图</b> · 53 城同时在线<br>'
     + '377 条线路 · 8180 座车站 · 点击城市俯冲进入 · 🏆 看深度之最';
   $('nation-time').classList.add('show');
   document.body.classList.add('in-nation');   // v2.4.0 P1-3：窄屏浮钮避让时间轴
@@ -2718,8 +2846,9 @@ function exitNation(rebuildCity = true){
   document.body.classList.remove('in-nation');
   if (nationGroup){ scene.remove(nationGroup); disposeObj(nationGroup); nationGroup = null; }
   nationCityHits = [];
-  controls.autoRotate = false;
-  controls.autoRotateSpeed = 2.0;
+  // v2.6.0：回到城市场景后恢复默认慢速自转（此前残留 false / 2.0，与首次加载不一致）
+  controls.autoRotate = !__reduceMotion;
+  controls.autoRotateSpeed = -0.35;
   if (world && world.root) world.root.visible = true;
   grouped.visible = true;
   scene.fog = __savedFog || scene.fog;   // P0-2：恢复城市场景雾效
@@ -2756,7 +2885,7 @@ function nationEnterCity(cityId){
 $('btn-nation').addEventListener('click', () => nationMode ? exitNation() : enterNation());
 
 /* K2（v2.2.0）：星图键盘可达——无需鼠标也能选城市
-   ←/→ 在 54 城间循环（按屏幕 X 排序，符合直觉），Enter 俯冲，Esc 退出星图。
+   ←/→ 在 53 城间循环（按屏幕 X 排序，符合直觉），Enter 俯冲，Esc 退出星图。
    当前高亮城市通过 aria-live 播报，供屏幕阅读器朗读。 */
 let nationKbIdx = -1;
 function nationKbCities(){
@@ -2863,11 +2992,21 @@ $('btn-layers').addEventListener('click', e => {
   const p = $('layer-panel');
   const on = !p.classList.contains('show');
   p.classList.toggle('show', on);
+  document.body.classList.toggle('layer-open', on);
   e.currentTarget.classList.toggle('on', on);
-  if (on) applyLayers();
+  if (on){
+    setListCollapsed(true);
+    applyLayers();
+    // v2.6.0：浮层锚定在「图层」按钮下方，不再固定 top:270 压住控制面板按钮
+    if (!isMobile()){
+      const r = e.currentTarget.getBoundingClientRect();
+      p.style.top = Math.min(r.bottom + 8, innerHeight - 240) + 'px';
+    }
+  }
 });
 $('lp-close').addEventListener('click', () => {
   $('layer-panel').classList.remove('show');
+  document.body.classList.remove('layer-open');
   $('btn-layers').classList.remove('on');
 });
 (function fillEraOptions(){
@@ -2920,7 +3059,7 @@ function groundVignette(){
   __groundVig = new THREE.CanvasTexture(cv);
   __groundVig.colorSpace = THREE.SRGBColorSpace;
   __groundVig.wrapS = __groundVig.wrapT = THREE.RepeatWrapping;
-  __groundVig.repeat.set(2, 2);
+  __groundVig.repeat.set(1, 1);   // v2.6.0：单块渐变覆盖整张地面，避免平铺接缝
   return __groundVig;
 }
 
@@ -2943,11 +3082,12 @@ function applySceneTheme(theme){
   // 天空渐变（屏幕空间背景）+ 雾/光照按主题联动——浅色主题层次感来源
   // 星图模式保持平色底（光晕为主体）；城市模式用天空渐变
   scene.background = window.__nationMode ? null : skyTextureFor(theme);
-  if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = P.fogD; }
+  if (scene.fog){ scene.fog.color.set(P.fog); scene.fog.density = fogDensityFor(theme); }
   if (ambLight){ ambLight.color.set(P.amb); ambLight.intensity = P.ambI; }
   if (hemiLight){ hemiLight.color.set(P.hemi); hemiLight.groundColor.set(P.hemiG); hemiLight.intensity = P.hemiI; }
   if (dirLight){ dirLight.color.set(P.dir); dirLight.intensity = P.dirI; }
   if (fillLight){ fillLight.color.set(P.fill); fillLight.intensity = P.fillI; }
+  tuneCityLights();
   if (ensureStars()) starField.visible = night;
   scene.traverse(o => {
     const md = o.material && o.material.userData;
@@ -3029,6 +3169,13 @@ function applySceneTheme(theme){
     ctx.fillText(rc.userData.riverCh, S / 2, S / 2 + 4);
     rc.material.map.needsUpdate = true;
   });
+  // v2.6.0：星图内切换主题 → 重建线网配色（浅底需压暗线路/星点，否则几乎不可见）
+  if (window.__nationMode && typeof buildNationScene === 'function'){
+    if (nationGroup){ scene.remove(nationGroup); disposeObj(nationGroup); }
+    nationGroup = null;
+    buildNationScene();
+    applyNationYear(nationYear);
+  }
 }
 
 /* ---------------- 昼夜模式（夜景：窗光 / 星空 / 暖色头灯） ---------------- */
@@ -3308,13 +3455,9 @@ function cityStats(c){
 }
 function drawCmp(){
   const cv = $('cmp-canvas');
-  const W = cv.parentElement.clientWidth - 26, H = 268;
+  const W = cv.parentElement.clientWidth - 26;
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = W * dpr; cv.height = H * dpr;
-  cv.style.height = H + 'px';
   const ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
   const ca = METRO_DATA.cities.find(x => x.id === $('cmp-a').value);
   const cb = METRO_DATA.cities.find(x => x.id === $('cmp-b').value);
   if (!ca || !cb || ca.kind === 'bridges' || cb.kind === 'bridges') return;
@@ -3326,33 +3469,54 @@ function drawCmp(){
     ['最深站 m', sa.deep, sb.deep, `最深：${sa.deepName} / ${sb.deepName}`],
     ['平均埋深 m', +sa.avg, +sb.avg, ''],
   ];
-  const labelW = 74, barW = W - labelW - 10;
-  let y = 6;
-  ctx.font = '10.5px sans-serif';
+  const labelW = 72, valueW = 46, barW = Math.max(40, W - labelW - valueW - 6);
+  const rowH = 42;
+  const H2 = rows.length * rowH + 28;
+  cv.width = W * dpr; cv.height = H2 * dpr;
+  cv.style.height = H2 + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H2);
+  const cs = getComputedStyle(document.documentElement);
+  const textDim = (cs.getPropertyValue('--text-dim') || '#8fb0c9').trim();
+  const textMain = (cs.getPropertyValue('--text') || '#dceaf7').trim();
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  const cmpColors = light ? ['#0768a8', '#c25a1a'] : ['#4FC2E8', '#FF9A6A'];
+  ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+  let y = 4;
   rows.forEach(([lab, va, vb, note]) => {
     const mx = Math.max(va, vb) || 1;
-    ctx.fillStyle = 'rgba(143,176,201,.95)';
-    ctx.fillText(lab, 0, y + 9);
+    ctx.fillStyle = textDim;
+    ctx.fillText(lab, 0, y + 16);
     [ [va, 0], [vb, 1] ].forEach(([v, k]) => {
-      ctx.fillStyle = CMP_COLORS[k];
+      ctx.fillStyle = cmpColors[k];
       const w = Math.max(2, barW * v / mx);
-      ctx.fillRect(labelW, y + k * 8, w, 6);
-      ctx.fillText(String(v), labelW + w + 5, y + k * 8 + 7);
+      ctx.fillRect(labelW, y + 4 + k * 14, w, 7);
+      ctx.fillStyle = textMain;
+      ctx.textAlign = 'right';
+      ctx.fillText(String(v), W - 2, y + 11 + k * 14);
+      ctx.textAlign = 'left';
     });
-    if (note){ ctx.fillStyle = 'rgba(143,176,201,.6)'; ctx.fillText(note, 0, y + 26); y += 9; }
-    y += 22;
+    if (note){
+      ctx.fillStyle = textDim;
+      ctx.font = '10px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(note, 0, y + 36, W);
+      ctx.font = '11px "PingFang SC","Microsoft YaHei",sans-serif';
+    }
+    y += rowH;
   });
   // 图例
-  ctx.fillStyle = CMP_COLORS[0]; ctx.fillRect(0, H - 16, 8, 8);
-  ctx.fillStyle = 'rgba(220,234,247,.9)'; ctx.fillText(sa.name, 12, H - 8);
-  ctx.fillStyle = CMP_COLORS[1]; ctx.fillRect(96, H - 16, 8, 8);
-  ctx.fillStyle = 'rgba(220,234,247,.9)'; ctx.fillText(sb.name, 108, H - 8);
+  ctx.fillStyle = cmpColors[0]; ctx.fillRect(0, H2 - 16, 8, 8);
+  ctx.fillStyle = textMain; ctx.fillText(sa.name, 12, H2 - 8);
+  ctx.fillStyle = cmpColors[1]; ctx.fillRect(96, H2 - 16, 8, 8);
+  ctx.fillStyle = textMain; ctx.fillText(sb.name, 108, H2 - 8);
 }
 function openCmp(on){
   cmpShown = on;
   $('cmp-panel').classList.toggle('show', on);
+  document.body.classList.toggle('cmp-open', on);
   placeCompass();
   if (on){
+    setListCollapsed(true);
     const cities = METRO_DATA.cities.filter(c => c.kind !== 'bridges');
     const opts = cities.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     ['cmp-a', 'cmp-b'].forEach((id, k) => {
@@ -3375,15 +3539,17 @@ $('btn-compare').addEventListener('click', e => {
 let profileUserHide = false;
 function updateProfile(){
   const panel = $('profile-panel');
-  if (pinnedProfile){ panel.classList.add('show'); drawProfile(world && state.focusIdx >= 0 ? world.lines[state.focusIdx] : pinnedProfile.line); return; }
-  if (!world || world.city.kind === 'bridges' || state.focusIdx < 0 || profileUserHide){
-    panel.classList.remove('show'); return;
-  }
-  const line = world.lines[state.focusIdx];
-  if (!line){ panel.classList.remove('show'); return; }
+  const line = (world && state.focusIdx >= 0) ? world.lines[state.focusIdx] : null;
+  /* v2.6.0：信息卡打开时让位（桌面遮挡列表、移动端完全盖住信息卡）；
+     选站不再自动弹出剖面——只在用户点「剖面」或聚焦线路后出现。 */
+  const show = !!pinnedProfile || (!!line && !profileUserHide && state.selectedIdx < 0);
+  if (!show){ panel.classList.remove('show'); $('btn-profile').classList.toggle('on', false); return; }
+  if (!line && !pinnedProfile){ panel.classList.remove('show'); $('btn-profile').classList.toggle('on', false); return; }
   panel.classList.add('show');
-  $('pf-title').textContent = line.name + ' · 纵断面';
-  drawProfile(line);
+  $('btn-profile').classList.toggle('on', true);
+  if (state.listCollapsed === false) setListCollapsed(true);   // 剖面与站点列表互斥，避免重叠
+  $('pf-title').textContent = (line || pinnedProfile.line).name + ' · 纵断面';
+  drawProfile(line || pinnedProfile.line);
 }
 let pinnedProfile = null;   // 📌 钉住的对比线路（跨城市可对比埋深）
 
@@ -3686,8 +3852,12 @@ function placeCompass(){
     cp.style.height = '46px';
     return;
   }
-  const cmpOpen = document.getElementById('cmp-panel').classList.contains('show');
-  cp.style.right = (262 + (cmpOpen ? 340 : 0)) + 'px';   // 对比面板打开时右移避让
+  const listEl = document.getElementById('panel-list');
+  const avoid = ['cmp-panel','deeptop-panel','share-panel'].some(id => {
+    const el = document.getElementById(id);
+    return el && el.classList.contains('show');
+  }) || (listEl && !listEl.classList.contains('collapsed') && getComputedStyle(listEl).display !== 'none');
+  cp.style.right = (262 + (avoid ? 340 : 0)) + 'px';   // v2.6.0：深度之最/分享/站点列表打开时右移避让
   cp.style.top = '14px';
   cp.style.left = 'auto';
   cp.style.bottom = 'auto';
@@ -3696,7 +3866,7 @@ function placeCompass(){
 }
 placeCompass();
 addEventListener('resize', placeCompass);
-document.getElementById('compass').addEventListener('click', () => {
+function compassNorth(){
   const phi = controls.getPolarAngle(), r = camera.position.distanceTo(controls.target);
   camera.position.set(
     controls.target.x + r * Math.sin(phi) * 0,
@@ -3704,10 +3874,15 @@ document.getElementById('compass').addEventListener('click', () => {
     controls.target.z + r * Math.sin(phi));
   controls.update();
   state.__camTouched = true; syncUrl();
+}
+document.getElementById('compass').addEventListener('click', compassNorth);
+document.getElementById('compass').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); compassNorth(); }
 });
-$('btn-profile').addEventListener('click', e => {
+$('btn-profile').addEventListener('click', () => {
+  if (!world || world.city.kind === 'bridges'){ perfToast('桥梁专题没有线路纵断面'); return; }
+  if (state.focusIdx < 0){ perfToast('请先在左上角选择一条线路，再查看纵断面'); return; }
   profileUserHide = !profileUserHide;
-  e.currentTarget.classList.toggle('on', !profileUserHide);
   updateProfile();
 });
 
@@ -3752,14 +3927,15 @@ document.addEventListener('keydown', e => {
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === '/'){ e.preventDefault(); $('st-search').focus(); }
-  else if (e.key === 'r' || e.key === 'R'){ stopCruise(); fitAll(false); }
+  else if (e.key === 'r' || e.key === 'R'){ resetView(); }
   else if (e.key === 't' || e.key === 'T'){ $('btn-trains').click(); }
   else if (e.key === 'Escape'){
     const sh = $('share-panel');
-    if (sh.classList.contains('show')){ sh.classList.remove('show'); return; }
+    if (sh.classList.contains('show')){ sh.classList.remove('show'); document.body.classList.remove('share-open'); placeCompass(); return; }
     if ($('cmp-panel').classList.contains('show')){ openCmp(false); $('btn-compare').classList.remove('on'); return; }
     if (nationMode){ exitNation(); return; }
-    if ($('deeptop-panel').classList.contains('show')){ $('deeptop-panel').classList.remove('show'); return; }
+    if ($('deeptop-panel').classList.contains('show')){ $('deeptop-panel').classList.remove('show'); placeCompass(); return; }
+    if ($('layer-panel').classList.contains('show')){ $('lp-close').click(); return; }
     if ($('profile-panel').classList.contains('show')){ $('pf-close').click(); return; }
     $('info-card').classList.remove('show');
   }
@@ -3778,6 +3954,7 @@ let __lastRaf = 0;
 let __idleN = 0;            // 连续“无动画且无交互”帧数
 let __appPaused = false;    // 页面不可见时暂停整个渲染循环
 let __renderCount = 0;      // 实际执行的 renderer.render 次数（__diag 暴露，供自动化验收）
+const _lblV = new THREE.Vector3();   // v2.6.0：标签屏幕投影临时向量
 function __hasContinuousAnim(){
   /* 仅“相机级”动画保持全速：吸引旋转/开场镜头/巡航/列车/屏保。
      装饰性动画（河道流光/飞机盘旋/飘雪/汉字标注缩放）允许随空闲降帧慢放——
@@ -3865,6 +4042,61 @@ function renderFrame(dtOverride){
     camera.position.set(p.x, p.y + 18, p.z + 32);
     camera.lookAt(ahead.x, ahead.y - 4, ahead.z);
     if (state.cruise.u >= 1) stopCruise();
+  }
+
+  // v2.6.0：标签屏幕恒定尺寸 + 屏幕空间贪心避让
+  //  - 世界尺寸 ∝ 相机距离，屏幕上主标题约 11px、副标题约 8px，近远景一致可读
+  //  - 按优先级（地标/桥 > 聚焦线 > 换乘/端点/高架/深埋）贪心占位，压盖的标签本帧隐藏
+  if (world && allLabels.length && camera){
+    const H = Math.max(320, innerHeight), W = Math.max(320, innerWidth);
+    const fovTan = Math.tan(camera.fov * Math.PI / 360);
+    const focus = state.focusIdx;
+    const cand = [];
+    for (let i = 0; i < allLabels.length; i++){
+      const lb = allLabels[i];
+      if (!lb.visible) continue;
+      const u = globalLabelInfo[i] || {};
+      _lblV.copy(lb.position).project(camera);
+      if (_lblV.z > 1 || _lblV.z < -1) continue;
+      const sx = (_lblV.x + 1) * 0.5 * W, sy = (1 - _lblV.y) * 0.5 * H;
+      if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) continue;
+      const d = camera.position.distanceTo(lb.position);
+      let pr, px;
+      if (u.landmark || u.bridge){ pr = u.landmark ? 100 : 96; px = 40; }
+      else {
+        const line = world.lines[u.lineIdx];
+        const st = line && line.stations[u.stIdx];
+        if (!st) continue;
+        const tf = st.transfer ? st.transfer.length : 0;
+        pr = (focus >= 0 && u.lineIdx === focus ? 40 : 0) + tf * 6 +
+             (st.type === 'elevated' ? 3 : 0) + ((st.depth || 0) >= 22 ? 3 : 0);
+        if (u.stIdx === 0 || u.stIdx === line.stations.length - 1) pr += 4;
+        px = 36;
+      }
+      cand.push({ lb, sx, sy, d, pr, px });
+    }
+    cand.sort((a, b) => b.pr - a.pr || a.d - b.d);
+    const placed = [];
+    for (let k = 0; k < cand.length; k++){
+      const c = cand[k], lb = c.lb;
+      if (placed.length > 140){ lb.visible = false; continue; }
+      const worldPerPx = (2 * c.d * fovTan) / H;
+      const sh = worldPerPx * c.px;
+      const sw = sh * (16.5 / 5.3);
+      const tw = Math.min(sw, sw * ((lb.userData.textW || 120) / 300));
+      const x0 = c.sx - tw / 2 - 4, x1 = c.sx + tw / 2 + 4;
+      const y0 = c.sy - sh / 2, y1 = c.sy + sh / 2;
+      let hit = false;
+      for (let m = 0; m < placed.length; m++){
+        const p = placed[m];
+        if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]){ hit = true; break; }
+      }
+      if (hit){ lb.visible = false; continue; }
+      placed.push([x0, y0, x1, y1]);
+      lb.scale.set(sw, sh, 1);
+    }
+    // 只读诊断：标签避让统计（E14 断言用；每帧一次对象赋值，开销可忽略）
+    window.__lblDbg = { cand: cand.length, placed: placed.length, hidden: cand.length - placed.length };
   }
 
   if (world && world.crossingGroup){
@@ -3992,7 +4224,7 @@ document.addEventListener('click', () => { __idleN = 0; }, { passive: true, capt
       if (v.length === 6 && v.every(x => Number.isFinite(x))){ window.__initCam = v; state.__camTouched = true; }
     }
     const th = qp.get('theme');
-    if (th === 'night' || th === 'light') state.__initTheme = th;
+    if (th === 'night' || th === 'light' || th === 'dark') state.__initTheme = th;
     const ly = qp.get('layers');
     if (ly !== null){
       const on = ly.split(',').filter(Boolean);
@@ -4031,22 +4263,30 @@ function syncUrl(){
 
 /* ---------------- UI 语言（按浏览器自动，轻量覆盖首屏静态文案） ---------------- */
 const UI_TEXT = [
-  { title: '城市地铁 · 地下三维视图',
+  { title: '地铁与超级桥梁 · 三维视图',
     search: '🔍 搜索站点 / 线路 / 大桥',
     hint: '拖拽旋转 · 滚轮缩放 · 点击站点查看埋深 · / 搜索 · R 复位 · T 列车 · Esc 关闭面板',
     btnDepth: '深度着色', btnLabels: '站点标注', btnStrata: '地层参考面', btnReset: '重置视角',
     btnCruise: '▶ 沿线巡航', btnTrains: '🚆 列车', btnTimeline: '⏱ 年代', btnProfile: '📈 剖面',
     btnCompare: '⚖ 对比', btnAnnotate: '📍 标注', btnThemeL: '🌙 深色', btnThemeD: '☀ 浅色',
+    btnList: '☰ 站点列表', btnLayers: '🗂 图层', btnShot: '📷 截图', btnRec: '🎬 录制',
+    btnDeeptop: '🏆 深度之最', btnNation: '🗺 全国', btnGlb: '⬇ GLB', btnFull: '⛶ 全屏',
+    btnSS: '🔌 屏保', btnNight: '🌃 夜景',
+    gShow: '显示', gAnalyze: '分析', gScene: '场景', gTools: '工具与外观',
     loading: '正在加载 3D 引擎与线路数据…',
     note: '车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap',
     note2: '线路走向与深度以官方资料为准',
     themeLight: '浅色', themeDark: '深色' },
-  { title: 'China Metro & Mega Bridges · 3D View',
+  { title: 'China Metro & Mega Bridges · 3D',
     search: '🔍 Search stations / lines / bridges',
     hint: 'Drag rotate · Wheel zoom · Click station for depth · / search · R reset · T trains · screenshot · fullscreen · Esc close',
     btnDepth: 'Depth color', btnLabels: 'Labels', btnStrata: 'Strata', btnReset: 'Reset view',
     btnCruise: '▶ Cruise', btnTrains: '🚆 Trains', btnTimeline: '⏱ Timeline', btnProfile: '📈 Profile',
     btnCompare: '⚖ Compare', btnAnnotate: '📍 Annotate', btnThemeL: '🌙 Dark', btnThemeD: '☀ Light',
+    btnList: '☰ Stations', btnLayers: '🗂 Layers', btnShot: '📷 Shot', btnRec: '🎬 Record',
+    btnDeeptop: '🏆 Deepest', btnNation: '🗺 Nation', btnGlb: '⬇ GLB', btnFull: '⛶ Fullscreen',
+    btnSS: '🔌 Screensaver', btnNight: '🌃 Night',
+    gShow: 'Display', gAnalyze: 'Analyze', gScene: 'Scene', gTools: 'Tools & Theme',
     loading: 'Loading 3D engine & network data…',
     note: 'Depths are indicative values from public sources · Coordinates from OpenStreetMap',
     note2: 'Line alignments and depths are indicative; refer to official sources',
@@ -4064,9 +4304,13 @@ function applyLang(){
   const nt = document.getElementById('note-text'); if (nt) nt.textContent = T.note;
   const nt2 = document.getElementById('note-text2'); if (nt2) nt2.textContent = T.note2;
   const lm = document.getElementById('load-msg'); if (lm) lm.textContent = T.loading;
-  const map = { 'btn-depth': T.btnDepth, 'btn-labels': T.btnLabels, 'btn-strata': T.btnStrata,
+  const map = { 'btn-depth-color': T.btnDepth, 'btn-labels': T.btnLabels, 'btn-strata': T.btnStrata,
     'btn-reset': T.btnReset, 'btn-cruise': T.btnCruise, 'btn-trains': T.btnTrains,
-    'btn-timeline': T.btnTimeline, 'btn-profile': T.btnProfile, 'btn-compare': T.btnCompare };
+    'btn-timeline': T.btnTimeline, 'btn-profile': T.btnProfile, 'btn-compare': T.btnCompare,
+    'btn-list-open': T.btnList, 'btn-layers': T.btnLayers, 'btn-screenshot': T.btnShot,
+    'btn-rec': T.btnRec, 'btn-deeptop': T.btnDeeptop, 'btn-nation': T.btnNation,
+    'btn-glb': T.btnGlb, 'btn-fullscreen': T.btnFull, 'btn-ss': T.btnSS, 'btn-night': T.btnNight,
+    'grp-show': T.gShow, 'grp-analyze': T.gAnalyze, 'grp-scene': T.gScene, 'grp-tools': T.gTools };
   Object.entries(map).forEach(([id, txt]) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
   const th = document.getElementById('btn-theme');
   if (th) th.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? T.btnThemeL : T.btnThemeD;
@@ -4077,7 +4321,7 @@ applyLang();
   try { theme = localStorage.getItem('metro3d-theme'); } catch(e){ __recErr('theme.read', e && e.message, 'localStorage'); }
   if (!theme && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
   if (theme === 'light') applyTheme('light');
-  // 深链主题优先：&theme=night（夜景）/ &theme=light（浅色 UI）
+  // 深链主题优先：&theme=night（夜景）/ &theme=light（浅色 UI）/ &theme=dark（强制深色）
   if (state.__initTheme === 'night'){
     state.night = true;
     applyTheme('dark');
@@ -4085,6 +4329,8 @@ applyLang();
     const b = $('btn-night'); if (b) b.classList.add('on');
   } else if (state.__initTheme === 'light'){
     applyTheme('light');
+  } else if (state.__initTheme === 'dark'){
+    applyTheme('dark');
   }
   // 图层 checkbox 与深链状态同步
   document.querySelectorAll('#layer-panel input[data-layer]').forEach(cb => {
@@ -4100,7 +4346,8 @@ rebuild();
   const ln = cs.reduce((s, c) => s + (c.lines || []).length, 0);
   const st = cs.reduce((s, c) => s + (c.lines || []).reduce((x, l) => x + l.stations.length, 0), 0);
   const snap = document.getElementById('data-snapshot');
-  if (snap) snap.textContent = `数据快照 2026-11 · ${cs.length} 城 / ${ln} 线 / ${st} 站`;
+  const gen = (METRO_DATA._meta && METRO_DATA._meta.generated) || '';
+  if (snap) snap.textContent = `数据快照 ${gen} · ${cs.length} 城 / ${ln} 线 / ${st} 站`;
 }
 // 深链：桥梁专题 ?city=bridges&bridge=N（第 N 座桥，0 起）
 try {
@@ -4310,13 +4557,19 @@ if (window.matchMedia('(max-width: 860px)').matches){
       qrImg.style.display = '';
     } catch (e) { qrImg.style.display = 'none'; }
   };
+  const closeShare = () => {
+    panel.classList.remove('show');
+    document.body.classList.remove('share-open');
+    placeCompass();
+  };
   document.getElementById('btn-share').addEventListener('click', () => {
     sync();
+    setListCollapsed(true);
     panel.classList.add('show');
-    $('panel-ctrl').classList.remove('show');
-    $('panel-list').classList.remove('show');
+    document.body.classList.add('share-open');   // v2.6.0：桌面/移动端都收起控制面板，杜绝叠放
+    placeCompass();
   });
-  document.getElementById('sh-close').addEventListener('click', () => panel.classList.remove('show'));
+  document.getElementById('sh-close').addEventListener('click', closeShare);
   document.getElementById('sh-copy').addEventListener('click', async () => {
     const url = location.href;
     let ok = false;
@@ -4377,16 +4630,26 @@ let introFrom, introTo;
     const [px, py, pz, tx, ty, tz] = window.__initCam;
     camera.position.set(px, py, pz);
     controls.target.set(tx, ty, tz);
+    // v2.6.0：深链视角必须压过 buildWorld 排队的 fitAll 飞行与开场动画
+    state.flyTo = null; state.cruise = null; introT = -1; controls.enabled = true;
+    const d = camera.position.distanceTo(controls.target);
+    camera.near = Math.max(0.5, d / 4000); camera.far = Math.max(camera.far, d * 60);
+    camera.updateProjectionMatrix();
     controls.update();
   } else {
+    /* v2.6.0：先把相机吸附到 fitAll 的最终机位，再取它作为开场终点。
+       旧版此时 camera.position 仍是 (0,0,0)，开场动画会先俯冲到城市原点
+       （贴地、标签放大到 200px），再反向飞回总览——每次打开都有 2s 穿模。 */
+    fitAll(true);
+    state.flyTo = null; state.cruise = null;
     if (!__reduceMotion){
-    const dir = new THREE.Vector3(0.15, 0.55, 0.95).normalize();
-    introTo = camera.position.clone();
-    introFrom = world.center.clone().addScaledVector(dir, world.size * 2.2);
-    introFrom.y = world.size * 1.05;
-    camera.position.copy(introFrom);
-    controls.enabled = false;
-    introT = 0;
+      const dir = new THREE.Vector3(0.15, 0.55, 0.95).normalize();
+      introTo = camera.position.clone();
+      introFrom = world.center.clone().addScaledVector(dir, world.size * 2.2);
+      introFrom.y = Math.max(introFrom.y, world.size * 1.05);
+      camera.position.copy(introFrom);
+      controls.enabled = false;
+      introT = 0;
     }
   }
 }
@@ -4428,8 +4691,10 @@ document.getElementById('loading').classList.add('hide');
 (function posterMode(){
   const qp = new URLSearchParams(location.search);
   if (qp.get('poster') !== '1') return;
-  const hide = ['panel-title','panel-ctrl','panel-list','info-card','btn-list-toggle','btn-ctrl-toggle','hint','note'];
+  const hide = ['panel-title','panel-ctrl','panel-list','info-card','btn-list-toggle','btn-ctrl-toggle','btn-list-float','hint','note','compass','tour-card'];
   hide.forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  // v2.6.0：海报模式必须关闭开场动画，否则 introT 会在设置机位后继续覆盖相机
+  introT = -1; controls.enabled = true; state.flyTo = null; state.cruise = null;
 
   const cityId = qp.get('city') || 'shanghai';
   const c = METRO_DATA.cities.find(x => x.id === cityId);
@@ -4439,17 +4704,41 @@ document.getElementById('loading').classList.add('hide');
     populateSelectors();
     rebuild();
   }
+  introT = -1; controls.enabled = true; state.flyTo = null; state.cruise = null;
   controls.autoRotate = false;
   const view = qp.get('view') || 'overview';
   const w = world;
   const THREE_ = window.THREE;
+  // 先放宽轨道距离限制：fitAll 给桥梁全国总览设的 minDistance≈635，会把海报机位推回去
+  controls.minDistance = 1;
+  controls.maxDistance = 1e9;
 
   if (w && w.city && w.city.kind === 'bridges'){
     // 桥梁模式：聚焦指定桥
     const bi = +(qp.get('bridge') || 0);
     if (w.city.bridges && w.city.bridges[bi]) focusBridge(bi);
+    // 海报只保留目标桥，避免相邻大桥（如深中通道）入镜干扰
+    if (w.bridgeGroups) w.bridgeGroups.forEach((g, i) => { g.group.visible = i === bi; });
+    // v2.6.0：海报模式直接落到最终机位（略近于交互视角），不等 1.1s 飞行动画
+    const bg = w.bridgeGroups && w.bridgeGroups[bi];
+    if (bg){
+      const target = bg.center.clone();
+      // 桥塔按垂直夸张放大，取景必须同时容纳塔高（跨山谷桥线网尺度很小、塔很高）
+      const towerUnits = (bg.bridge.towerH || 40) * V_SCALE;
+      const isValley = !!bg.bridge.valley;
+      // 跨山谷桥：侧视展示桥面与谷底高差；跨海/跨江桥：含塔全景
+      target.y = isValley ? (bg.bridge.deckH || 10) + towerUnits * 0.3 : (bg.bridge.deckH || 10) + towerUnits * 0.35;
+      const dist = isValley ? Math.max(bg.size * 3, towerUnits * 2.4, 120)
+                            : Math.max(bg.size * 0.6, towerUnits * 1.15, 60);
+      const dir = (isValley ? new THREE_.Vector3(0.72, 0.32, 0.62) : new THREE_.Vector3(0.32, 0.55, 0.77)).normalize();
+      controls.target.copy(target);
+      camera.position.copy(target.clone().addScaledVector(dir, dist));
+      camera.lookAt(target);
+      controls.update();
+    }
+    state.flyTo = null;
   } else if (w){
-    let target = w.center.clone(), dist = w.size * 0.85;
+    let target = w.center.clone(), dist = w.size * 0.72;
     let dir = new THREE_.Vector3(0.15, 0.55, 0.95).normalize();
     const kx = 111320 * Math.cos(w.origin.lat * Math.PI / 180) * 0.01;
     const kz = 110540 * 0.01;
@@ -4468,7 +4757,7 @@ document.getElementById('loading').classList.add('hide');
       dist = +(qp.get('dist') || 300);
       dir = new THREE_.Vector3(0.62, 0.34, 0.70).normalize();
     } else if (view === 'wide'){    // 更远全景
-      target.y = -20; dist = w.size * 1.05;
+      target.y = -20; dist = w.size * 0.98;
       dir = new THREE_.Vector3(0.18, 0.62, 0.86).normalize();
     }
     controls.target.copy(target);
@@ -4479,19 +4768,33 @@ document.getElementById('loading').classList.add('hide');
     state.cruise = null;
     controls.autoRotate = false;
   }
+  // 海报：雾略减，远景线路颜色更实（仅出图路径生效）
+  if (scene.fog) scene.fog.density *= 0.65;
+  // 海报机位可能比 fitAll 的 minDistance 更近，必须放宽轨道限制，否则 controls.update() 会把相机推回去
+  {
+    const d = camera.position.distanceTo(controls.target);
+    controls.minDistance = 1;
+    controls.maxDistance = Math.max(controls.maxDistance, d * 6);
+    camera.near = Math.max(0.1, d / 4000);
+    camera.far = Math.max(camera.far, d * 80);
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
 
   // 水印
   const wmText = qp.get('wm');
   if (wmText !== '0'){
     const cityName = (world && world.city && world.city.name) || '上海';
+    const isBridges = world && world.city && world.city.kind === 'bridges';
     const lineCnt = (world && world.lines) ? world.lines.length : 0;
     const stCnt = (world && world.lines) ? world.lines.reduce((a,l)=>a+l.stations.length,0) : 0;
     const wm = document.createElement('div');
     wm.id = 'poster-wm';
     // 安全（v2.2.0）：wmsize 来自 URL，必须数字化后再插值——否则可注入 HTML（反射型 XSS）
     const big = Math.min(200, Math.max(8, parseInt(qp.get('wmsize'), 10) || 52));
-    wm.innerHTML = `<div style="font-size:${big}px;font-weight:700;letter-spacing:7px;color:#eaf4ff;line-height:1.18;text-shadow:0 6px 32px rgba(0,0,0,.9)">${esc(cityName)}轨道交通 · 地下三维线网</div>`
-      + `<div style="font-size:${Math.round(+big*0.42)}px;margin-top:14px;color:#9fc0d8;letter-spacing:3px;text-shadow:0 4px 20px rgba(0,0,0,.9)">${lineCnt} 条线路 · ${stCnt} 座车站 · 200× 垂直夸张</div>`;
+    const wmMain = isBridges && !/桥/.test(cityName) ? `${cityName} · 超级桥梁` : cityName + (isBridges ? '' : '轨道交通 · 地下三维线网');
+    wm.innerHTML = `<div style="font-size:${big}px;font-weight:700;letter-spacing:7px;color:#eaf4ff;line-height:1.18;text-shadow:0 6px 32px rgba(0,0,0,.9)">${esc(wmMain)}</div>`
+      + `<div style="font-size:${Math.round(+big*0.42)}px;margin-top:14px;color:#9fc0d8;letter-spacing:3px;text-shadow:0 4px 20px rgba(0,0,0,.9)">${isBridges ? ((world.city.bridges || []).length + ' 座大桥 · 200× 垂直夸张') : (lineCnt + ' 条线路 · ' + stCnt + ' 座车站 · 200× 垂直夸张')}</div>`;
     const pos = qp.get('wmpos') || 'bl';
     const css = { position:'fixed', zIndex:'99', pointerEvents:'none',
       fontFamily:'"PingFang SC","Microsoft YaHei",sans-serif' };

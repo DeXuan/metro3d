@@ -11,6 +11,12 @@ MIT License - Copyright (c) 2026 DeXuan
 """
 import io, os, re, sys, collections
 
+# Windows 控制台默认 GBK，无法编码 ✓ 等符号 → 替换而非崩溃（检查逻辑不变）
+try:
+    sys.stdout.reconfigure(errors='replace')
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'index.html')
 issues = []
@@ -44,6 +50,18 @@ for key, pat in {
     'html lang': r'<html[^>]+lang=',
 }.items():
     if not re.search(pat, h): issues.append(f'缺 meta: {key}')
+
+# ---- 4b. 品牌/SEO 与「门户补丁层」污染 ----
+for key, pat in {
+    'og:site_name': r'property="og:site_name"', 'canonical': r'rel="canonical"',
+    'JSON-LD': r'type="application/ld\+json"', 'color-scheme': r'name="color-scheme"',
+}.items():
+    if not re.search(pat, h): issues.append(f'缺 meta: {key}')
+inj = [k for k in ['v2themelayer', 'v2darkfix', 'v2wcag', 'v2newtab',
+                   'patch_subpages_theme', '/*v2theme*/'] if k in h]
+if inj: issues.append(f'检测到门户注入补丁残留: {inj}')
+tc = len(re.findall(r'name="theme-color"', h))
+if tc > 1: issues.append(f'theme-color 重复 {tc} 处')
 
 # ---- 5. PWA 资源 ----
 for f in ['manifest.json', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']:
@@ -84,7 +102,7 @@ for m in re.finditer(r'<button([^>]*)>([^<]*)</button>', h):
         icon_only.append(text)
 if icon_only: issues.append(f'图标按钮缺 aria-label: {icon_only}')
 
-print(f'[check_html] index.html {os.path.getsize(HTML)//1024} KB · 检查项 7 类')
+print(f'[check_html] index.html {os.path.getsize(HTML)//1024} KB · 检查项 9 类')
 if issues:
     print('发现问题 %d 处：' % len(issues))
     for i in issues: print('  -', i)
