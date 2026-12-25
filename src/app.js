@@ -3996,6 +3996,24 @@ let __idleN = 0;            // 连续“无动画且无交互”帧数
 let __appPaused = false;    // 页面不可见时暂停整个渲染循环
 let __renderCount = 0;      // 实际执行的 renderer.render 次数（__diag 暴露，供自动化验收）
 const _lblV = new THREE.Vector3();   // v2.6.0：标签屏幕投影临时向量
+/* v2.6.3：标签避让的 UI 保留区——可见面板/浮钮/罗盘会盖住画布，标签不能藏到它们下面。
+   布局读取每 500ms 刷新一次，避免逐帧 getBoundingClientRect 触发同步重排。 */
+const __uiRectIds = ['panel-title','panel-ctrl','panel-list','cmp-panel','profile-panel','deeptop-panel',
+  'layer-panel','share-panel','anno-card','train-card','nation-time','info-card','btn-list-float',
+  'btn-list-toggle','btn-ctrl-toggle','compass','note','hint','tour-card'];
+let __uiRects = [], __uiRectsAt = -1e9;
+function __collectUiRects(){
+  const out = [];
+  for (let i = 0; i < __uiRectIds.length; i++){
+    const el = document.getElementById(__uiRectIds[i]);
+    if (!el || !el.getClientRects().length) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 1 && r.height > 1) out.push([r.left, r.top, r.right, r.bottom]);
+  }
+  return out;
+}
 function __hasContinuousAnim(){
   /* 仅“相机级”动画保持全速：吸引旋转/开场镜头/巡航/列车/屏保。
      装饰性动画（河道流光/飞机盘旋/飘雪/汉字标注缩放）允许随空闲降帧慢放——
@@ -4092,6 +4110,9 @@ function renderFrame(dtOverride){
     const H = Math.max(320, innerHeight), W = Math.max(320, innerWidth);
     const fovTan = Math.tan(camera.fov * Math.PI / 360);
     const focus = state.focusIdx;
+    // v2.6.3：可见面板/浮钮/罗盘也计入标签避让（500ms 缓存，避免逐帧布局查询）
+    const __nowUi = performance.now();
+    if (__nowUi - __uiRectsAt > 500){ __uiRectsAt = __nowUi; __uiRects = __collectUiRects(); }
     const cand = [];
     for (let i = 0; i < allLabels.length; i++){
       const lb = allLabels[i];
@@ -4100,7 +4121,12 @@ function renderFrame(dtOverride){
       _lblV.copy(lb.position).project(camera);
       if (_lblV.z > 1 || _lblV.z < -1) continue;
       const sx = (_lblV.x + 1) * 0.5 * W, sy = (1 - _lblV.y) * 0.5 * H;
-      if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) continue;
+      // v2.6.2：边界用标签实际半宽截断，而不是常数 60——移动端 390 宽 + 100px 标签时，
+      // 60 的余量会让 sx=W+30 的标签（文字左半已出屏）被当作候选，显示为「半截文字」。
+      // px 在下面算（地标 40 / 站点 36），半宽约 px*16.5/5.3/2 ≈ px*1.56。
+      const pxGuess = (u.landmark || u.bridge) ? 40 : 36;
+      const halfW = pxGuess * (16.5 / 5.3) / 2;
+      if (sx < halfW - 6 || sx > W - halfW + 6 || sy < -30 || sy > H + 30) continue;
       const d = camera.position.distanceTo(lb.position);
       let pr, px;
       if (u.landmark || u.bridge){ pr = u.landmark ? 100 : 96; px = 40; }
@@ -4126,6 +4152,7 @@ function renderFrame(dtOverride){
       const sw = sh * (16.5 / 5.3);
       // v2.6.2：避让碰撞盒必须用「屏幕像素」而不是世界单位——此前直接把 sh/sw（世界单位）
       // 与像素坐标 c.sx/c.sy 比较，移动端/远景碰撞盒被放大 2~3 倍，只放得下 2 个标签。
+      // 水平：文字带 5px 描边，判定框再各留 4px 呼吸。
       const shPx = c.px;
       const swPx = shPx * (16.5 / 5.3);
       const twPx = Math.min(swPx, swPx * ((lb.userData.textW || 120) / 300));
@@ -4136,9 +4163,40 @@ function renderFrame(dtOverride){
         const p = placed[m];
         if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]){ hit = true; break; }
       }
+      if (!hit){
+        for (let m = 0; m < __uiRects.length; m++){
+          const p = __uiRects[m];
+          if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]){ hit = true; break; }
+        }
+      }
       if (hit){ lb.visible = false; continue; }
       placed.push([x0, y0, x1, y1]);
       lb.scale.set(sw, sh, 1);
+    }
+    // v2.6.3：河流大字（黄浦江等）是装饰性标注，与已放置标签/UI 重叠时本帧隐藏，避免压字
+    for (let i = 0; i < riverChars.length; i++){
+      const sp = riverChars[i];
+      _lblV.copy(sp.position).project(camera);
+      if (_lblV.z > 1 || _lblV.z < -1){ sp.visible = false; continue; }
+      const sx = (_lblV.x + 1) * 0.5 * W, sy = (1 - _lblV.y) * 0.5 * H;
+      const d = camera.position.distanceTo(sp.position);
+      const rpx = sp.userData.riverPx || 20;
+      const sWorld = Math.max(1.5, Math.min(60, d * rpx * 0.00097));
+      const worldPerPx = (2 * d * fovTan) / H;
+      const half = (sWorld / worldPerPx) / 2;
+      const x0 = sx - half, x1 = sx + half, y0 = sy - half, y1 = sy + half;
+      let hit = false;
+      for (let m = 0; m < placed.length; m++){
+        const p = placed[m];
+        if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]){ hit = true; break; }
+      }
+      if (!hit){
+        for (let m = 0; m < __uiRects.length; m++){
+          const p = __uiRects[m];
+          if (x0 < p[2] && x1 > p[0] && y0 < p[3] && y1 > p[1]){ hit = true; break; }
+        }
+      }
+      sp.visible = !hit;
     }
     // 只读诊断：标签避让统计（E14 断言用；每帧一次对象赋值，开销可忽略）
     window.__lblDbg = { cand: cand.length, placed: placed.length, hidden: cand.length - placed.length };
