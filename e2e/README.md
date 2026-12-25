@@ -6,7 +6,7 @@
 
 ## 用例分组
 
-- `core.spec.js`（E1–E18）：功能回归，桌面 + 移动双项目。
+- `core.spec.js`（E1–E20）：功能回归，桌面 + 移动双项目。
 - `visual.spec.js`（V1–V4）：**语义级视觉回归**——截图回传浏览器解码后统计颜色多样性，
   判断「城市/星图确实渲染出内容、浅色主题光晕不失效、移动端全图适配且控件不被遮挡」。
   刻意不做 PNG 字节哈希/逐像素 diff：WebGL 在 CI 软件渲染与本地 GPU 间抗锯齿差异大，
@@ -46,7 +46,7 @@ set BASE=https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/ && npx playwright t
 
 ```bash
 npx playwright test -g "E5"             # 单条
-npx playwright test --project=chromium  # 只跑桌面（E1–E11、E13–E15、E17–E18）
+npx playwright test --project=chromium  # 只跑桌面（E1–E11、E13–E15、E17–E19）
 npx playwright test --project=mobile    # 只跑移动端（E12、E16）
 ```
 
@@ -54,10 +54,10 @@ npx playwright test --project=mobile    # 只跑移动端（E12、E16）
 
 | project | 视口 | 覆盖用例 |
 |---|---|---|
-| `chromium` | 1440×900 桌面 | E1–E11、E13–E15、E17–E18（核心功能） |
-| `mobile` | 390×844，`isMobile` + touch | E12、E16（移动端冒烟） |
+| `chromium` | 1440×900 桌面 | E1–E11、E13–E15、E17–E19（核心功能） |
+| `mobile` | 390×844，`isMobile` + touch | E12、E16、E20（移动端冒烟） |
 
-用例标题里带 `E12`/`E16` 的只在 mobile 跑，其余只在 chromium 跑（配置里用 `grep` / `grepInvert` 切分）。
+用例标题里带 `E12`/`E16`/`E20` 的只在 mobile 跑，其余只在 chromium 跑（配置里用 `grep` / `grepInvert` 切分）。
 
 ## 用例清单与守护目标
 
@@ -81,6 +81,8 @@ npx playwright test --project=mobile    # 只跑移动端（E12、E16）
 | **E16 移动端抽屉** | 移动视口开列表 → 选站 | 抽屉选中后自动收起；信息卡可见；罗盘/浮钮先隐藏后恢复；无横向溢出 | 移动端抽屉与浮钮避让 |
 | **E17 视角深链** | 载入 `?cam=300,200,300,-18,-10,58&rm=1` → 用地址栏链接刷新 | URL 保留原始 `cam`（不被启动期 `syncUrl` 改写成原点）；刷新前后相机一致（±15） | `&cam` 分享链接不失真（v2.6.1 修复回归） |
 | **E18 GLB 导出** | 洛阳模式点 `#btn-glb` | 触发下载 `metro3d-luoyang-*.glb`，文件 > 10 KB | `window.THREE` 导出表完整、GLTFExporter 可跑通（v2.6.1 修复回归） |
+| **E19 桥梁深链** | `?city=bridges&bridge=2&rm=1` | 相机距原点 < 12000（特写约 8400，总览约 17000）；下拉 `bridge-2`；URL 保留 `bridge=2` | 开场动画不得覆盖桥梁聚焦飞行（v2.6.2 修复回归） |
+| **E20 移动端标签** | 390x844 上海等 3s | `__lblDbg.placed > 5`（修复前为 2） | 标签碰撞盒按屏幕像素计算（v2.6.2 修复回归） |
 
 ## 关于等待
 

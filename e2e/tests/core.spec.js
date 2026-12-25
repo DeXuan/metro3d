@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Metro 3D · 浏览器端核心回归（E1–E18）
+ * Metro 3D · 浏览器端核心回归（E1–E20）
  *
  * 断言对象一律是「可观测状态」：window.__diag()、DOM 文本/显隐、URL。
  * 不做实现细节断言（内部变量、three.js 对象结构），因此允许渲染层重构。
@@ -502,4 +502,25 @@ test('E18 GLB 导出：点击导出可下载非空 .glb（v2.6.1）', async ({ p
   expect(dl.suggestedFilename(), '应下载 .glb 文件').toMatch(/^metro3d-luoyang-.*\.glb$/);
   const size = fs.statSync(await dl.path()).size;
   expect(size, 'GLB 不应为空文件').toBeGreaterThan(10_000);
+});
+
+test('E19 桥梁深链：?city=bridges&bridge=2 选中并聚焦青岛胶州湾大桥（v2.6.2）', async ({ page }) => {
+  test.setTimeout(60_000);
+  await boot(page, '?city=bridges&bridge=2&rm=1');
+
+  // 深度修正前的 bug：开场 fitAll(true) 覆盖 focusBridge 的飞行，相机停在 11 桥总览
+  const cam = (await diag(page)).world.cam;
+  const dist = Math.hypot(...cam);
+  // 青岛胶州湾大桥特写距原点约 8400；11 桥总览约 17000
+  expect(dist, `深链应聚焦所选桥而非全国总览（cam=${cam}）`).toBeLessThan(12_000);
+  expect(await page.evaluate(() => document.getElementById('sel-line').value)).toBe('bridge-2');
+  expect(await page.evaluate(() => location.search)).toContain('bridge=2');
+});
+
+test('E20 标签避让：移动端上海 placed 不再塌缩到 2（v2.6.2）', async ({ page }) => {
+  await boot(page);
+  await page.waitForTimeout(3_000);
+  const s = await page.evaluate(() => window.__lblDbg);
+  // 修复前 390x844 上海 placed=2；碰撞盒改为屏幕像素后约 11
+  expect(s.placed, `移动端应放下多个标签（实际 ${s.placed}/${s.cand}）`).toBeGreaterThan(5);
 });

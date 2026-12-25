@@ -22,7 +22,7 @@
 - **Network growth timeline** — drag the year slider (1969→2026) to replay how each city's network grew
 - **River crossings marked** — gold pulsing rings at tunnel locations with max-depth labels
 - **Rivers & landmarks** — major rivers drawn with scaled labels; 99 landmark buildings in 12 styles
-- **HSR network** — 24 national trunk corridors clipped per city: 51 cities covered with silver-white tracks and fast white trains (2020s timetable not included); HSR stations marked as golden cubes with metro-transfer links
+- **HSR network** — 36 HSR segments across national trunk corridors (Beijing–Shanghai, Beijing–Guangzhou, Shanghai–Kunming, Xuzhou–Lanzhou, Shanghai–Chengdu, Harbin–Dalian, Hangzhou–Shenzhen, Taiwan HSR…) clipped per city: 51 cities covered with silver-white tracks and fast white trains (2020s timetable not included); HSR stations marked as golden cubes with metro-transfer links
 - **11 mega bridges** — HZMB, Shenzhen-Zhongshan, Sutong, Beipanjiang… with water surface, piers, box girders, towers, aviation lights, and valley terrain
 - **Depth coloring** — network-wide gradient by station depth
 - **Sharing** — 7-dimension deep links (`city` / `line` / `bridge` / `year` / `cam` / `theme` / `layers`), QR code generated locally, 8K poster mode (`?poster=1`)
@@ -50,7 +50,7 @@ Single self-contained file: Three.js r160 + OrbitControls + all data inlined. **
 | Landmarks | 99 (30 cities) |
 | River-crossing markers | 47 (19 cities) |
 | Airports | 26 (23 cities) |
-| File size | 2.6 MB (≈577 KB gzipped) |
+| File size | 2.6 MB (≈586 KB gzipped, nginx default) |
 
 ## 🗂 Project Structure
 
@@ -65,7 +65,7 @@ metro3d/
 │   ├── check_data.py   # Data quality self-check (CI runs this)
 │   ├── check_html.py   # HTML/PWA/meta structure check (CI runs this)
 │   └── check_errors.py # Silent-failure gate (CI runs this)
-├── e2e/                # Playwright regression (E1–E18 + visual V1–V4)
+├── e2e/                # Playwright regression (E1–E20 + visual V1–V4)
 ├── docs/screenshots/
 ├── DEPLOY.md / deploy.sh / deploy.bat
 └── README.md / README.en.md / CONTRIBUTING.md / CHANGELOG.md

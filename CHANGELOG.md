@@ -2,6 +2,29 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.2] — 2026-12-25
+
+### 修复
+
+- **桥梁深链 `?city=bridges&bridge=N` 相机不聚焦所选桥**：`buildBridgeWorld` 默认 `focusBridge(0)` 的飞行被启动期 `fitAll(true)` + `state.flyTo = null` 覆盖，深链只更新下拉/信息卡，相机停在 11 桥总览（画布近乎空白）。现在开场分支检测到 `bridge=N` 时重新聚焦目标桥
+- **标签避让碰撞盒单位混算**：`sh/sw` 是世界单位却与像素坐标 `sx/sy` 比较，移动端/远景碰撞盒被放大 2~3 倍——390x844 上海 `placed=2/213`、桌面拉远同样塌缩。改为按屏幕像素（`c.px` × 精灵宽高比）计算碰撞盒；修复后移动端 11、桌面总览 54~66（390px 屏物理上放不下数十个 36px 标签）
+- **时间轴开启时 rebuild 丢失过滤**：重置视角/切城/选线触发 `rebuild()` 后画面回到全网，但滑杆/统计仍停在旧年份；`rebuild()` 末尾在 `timelineOn` 时重新 `applyTimeline(state.timeline)`
+- **GL buffer 泄漏**：`disposeObj()` 只 dispose geometry/material，未调用 `InstancedMesh.dispose()`，每次重建泄漏 97 个实例缓冲（上海约 126 KB）；补上后重建不再增长
+- **面板互斥**：桌面端站点列表可与「对比」「剖面」同时打开并大幅重叠（1440x900 重叠 262x323，1100x700 列表压住剖面 200x139）；打开列表时自动收起对比与剖面
+- **夜景/主题按钮状态不一致**：夜景开启时点主题按钮，场景已切日景但「夜景」仍高亮；现会先退出夜景再切主题
+- **移动端海报混入「⚙ 视图」浮钮**：媒体查询 `display:block!important` 压过 inline `none`；海报模式改用 inline `!important` 隐藏全部 UI
+- **移动端星图罗盘被时间轴完全遮挡**（390x844 46x46 全重叠）：`body.in-nation` 下隐藏罗盘
+- **浅色主题「深度之最」来源 ✓ 对比度 2.0:1**：`html[data-theme="light"] .dt-src` 被 ID 选择器压过；提高特异性到 `#deeptop-panel .dt-name .dt-src`，并把浅色 `--text-dim` 由 #5a708a 调深到 #566b82（说明文字 4.44→4.78:1）
+- **分享/URL 状态不同步**：切主题/夜景/图层后地址栏与 `#sh-url` 仍是旧状态；桥梁选择不写 `bridge=`；滚轮缩放记录的是缩放前机位；显式 `?theme=dark` 被删除。补齐 `syncUrl` 调用与 controls `end` 监听，主题始终显式写入
+- **无障碍**：退出星图后 `#c` 仍保留 `tabindex=0` 与星图 aria-label；对比面板 A/B 与朝代选择器缺可访问名称；分享链接框聚焦时 Esc 无法关闭分享面板——均已修复
+- **英文 locale 首屏按钮仍中文**：`updateStats()` 覆盖回「☰ 站点 N」，标注/移动端站点·视图按钮未接入翻译；补齐 UI_TEXT 与映射
+
+### 文档
+
+- README / README.en：高铁「24 条全国干线」→「36 个高铁区段（覆盖京沪/京广/沪昆…干线走廊）」；「仅澳门无高铁」补充京津冀专题页；gzip 577 KB → 586 KB（nginx 默认）
+- `og:title` 与 `<title>` 对齐，避免门户 `seo_fixup` 每次构建改写服务器副本、导致 OTA 清单 md5 不一致
+- E2E：新增 E19 桥梁深链回归、E20 移动端标签避让回归（e2e/README 同步 E1–E20）
+
 ## [2.6.1] — 2026-12-25
 
 ### 修复

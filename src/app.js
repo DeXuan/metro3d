@@ -992,6 +992,8 @@ function focusBridge(idx){
     (bg.bridge.towerHm ? ` · 塔高 <b>${bg.bridge.towerHm}</b> m` : '');
   document.getElementById('ic-note').textContent = bg.bridge.desc || '';
   info.classList.add('show');
+  // v2.6.2：桥梁选择要写进 URL（?bridge=N），否则分享链接重开会回落第一座桥
+  syncUrl();
 }
 
 function buildWorld(doFit = true){
@@ -1358,6 +1360,9 @@ function applyFocus(){
 
 function disposeObj(root){
   root.traverse(o => {
+    // v2.6.2：InstancedMesh 的 instanceMatrix/instanceColor 是独立 BufferAttribute，
+    // 只有调用 InstancedMesh.dispose() 才会让 three 释放对应 GL buffer；只 dispose 几何体会泄漏
+    if (o.isInstancedMesh && typeof o.dispose === 'function') o.dispose();
     if (o.geometry) o.geometry.dispose();
     if (o.material){
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); if (!m.userData._shared) m.dispose(); });
@@ -1484,6 +1489,7 @@ function populateSelectors(){
 
 function updateStats(){
   const w = world;
+  const T = UI_TEXT[LANG];
   if (w.city.kind === 'bridges'){
     const bs = w.city.bridges;
     const crossSea = bs.filter(b => b.cat === '跨海').length;
@@ -1491,8 +1497,8 @@ function updateStats(){
     const crossValley = bs.filter(b => b.cat === '跨山谷').length;
     $('stat-line').innerHTML = `<b>中国超级桥梁</b> · ${bs.length} 座 · 跨海 ${crossSea} · 跨江 ${crossRiver} · 跨山谷 ${crossValley}<br>` +
       `点击桥梁查看三维效果与工程数据`;
-    $('btn-list-toggle').textContent = `桥梁 ${bs.length}`;
-    const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `☰ 桥梁 ${bs.length}`;
+    $('btn-list-toggle').textContent = `${T.btnListToggle} ${bs.length}`;
+    const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `${T.btnListShort} ${bs.length}`;
     const fc = $('float-count'); if (fc) fc.textContent = bs.length;
     return;
   }
@@ -1507,8 +1513,8 @@ function updateStats(){
       `${focus.stations.length} 站 · 线路色 <span style="color:${focus.color}">■</span>（深度为示意值）`
     : `<b>${w.city.name}轨道交通线网</b> · ${w.lines.length} 条线路 · ${totalSt} 座车站<br>` +
       `全线地下埋深示意 0~${maxDepth || MAX_DEPTH_M} m<br>点击线路可聚焦查看`;
-  $('btn-list-toggle').textContent = `站点 ${totalSt}`;
-  const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `☰ 站点 ${focus ? focus.stations.length : totalSt}`;
+  $('btn-list-toggle').textContent = `${T.btnListToggle} ${totalSt}`;
+  const lbOpen = $('btn-list-open'); if (lbOpen) lbOpen.textContent = `${T.btnListShort} ${focus ? focus.stations.length : totalSt}`;
   const fc = $('float-count'); if (fc) fc.textContent = focus ? focus.stations.length : totalSt;
 }
 
@@ -1718,6 +1724,8 @@ canvas.addEventListener('pointerdown', e => {
   resetIdle();
 });
 controls.addEventListener('start', () => { state.__camTouched = true; syncUrl(); });
+// v2.6.2：滚轮缩放时 start 早于缩放本身，记录的 cam 是缩放前机位；end 后再同步一次最终机位
+controls.addEventListener('end', () => { if (state.__camTouched) syncUrl(); });
 canvas.addEventListener('pointerup', e => {
   if (!downXY) return;
   const moved = Math.hypot(e.clientX-downXY[0], e.clientY-downXY[1]);
@@ -1828,6 +1836,9 @@ function rebuild(keepCamera){
   stopCruise();
   buildWorld(!keepCamera);
   tuneCityLights();
+  // v2.6.2：时间轴开启时任何 rebuild（切城/选线/重置）都要重新套用年代过滤，
+  // 否则画面回到全网而滑杆/统计还停在旧年份（控件与画面不一致）
+  if (timelineOn) applyTimeline(state.timeline);
 }
 
 /* v2.6.0：桥梁专题是孤立模型，v2.5 调暗环境光后桥体偏暗 → 桥梁城市单独提亮 */
@@ -1920,6 +1931,17 @@ $('ic-close').addEventListener('click', () => {
 const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
 function setListCollapsed(v){
   state.listCollapsed = v;
+  // v2.6.2：站点列表与对比/剖面面板互斥——打开列表时先关掉这两个浮层，
+  // 否则桌面端可同时打开，列表会整块压住对比面板/剖面（1100x700 与 1440x900 实测重叠）
+  if (!v){
+    if ($('cmp-panel').classList.contains('show')){
+      if (typeof openCmp === 'function') openCmp(false);
+      $('btn-compare').classList.remove('on');
+    }
+    if ($('profile-panel').classList.contains('show')){
+      $('pf-close').click();
+    }
+  }
   const panel = $('panel-list');
   if (isMobile()){
     panel.classList.remove('collapsed');
@@ -2844,6 +2866,9 @@ function exitNation(rebuildCity = true){
   nationStopPlay();
   $('nation-time').classList.remove('show');
   document.body.classList.remove('in-nation');
+  // v2.6.2：退出星图后清掉画布上的星图专属无障碍语义（否则城市模式仍被读作「全国星图」）
+  const __cvExit = document.getElementById('c');
+  if (__cvExit){ __cvExit.removeAttribute('tabindex'); __cvExit.removeAttribute('aria-label'); }
   if (nationGroup){ scene.remove(nationGroup); disposeObj(nationGroup); nationGroup = null; }
   nationCityHits = [];
   // v2.6.0：回到城市场景后恢复默认慢速自转（此前残留 false / 2.0，与首次加载不一致）
@@ -3023,6 +3048,7 @@ $('lp-close').addEventListener('click', () => {
   cb.addEventListener('change', () => {
     state.layers[cb.dataset.layer] = cb.checked;
     applyLayers();
+    syncUrl();   // v2.6.2：图层状态同步进地址栏/分享链接
   });
 });
 const __skyCache = {};
@@ -3834,9 +3860,16 @@ $('btn-night').addEventListener('click', e => {
     applyTheme(__prevTheme);
     applySceneTheme(__prevTheme);
   }
+  syncUrl();   // v2.6.2：夜景状态同步进地址栏/分享链接
 });
 $('btn-theme').addEventListener('click', () => {
+  // v2.6.2：夜景开启时点主题按钮应先退出夜景，否则场景变日景但「夜景」仍高亮
+  if (state.night){
+    state.night = false;
+    $('btn-night').classList.remove('on');
+  }
   applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  syncUrl();   // v2.6.2：主题切换同步进地址栏/分享链接
 });
 function placeCompass(){
   const cp = document.getElementById('compass');
@@ -3923,6 +3956,14 @@ function checkPerf(){
 
 /* ---------------- 键盘快捷键 ---------------- */
 document.addEventListener('keydown', e => {
+  // v2.6.2：分享链接框是 readonly input；焦点在其上时 Esc 也应关闭分享面板（原逻辑对 INPUT 直接 return）
+  if (e.key === 'Escape' && e.target && e.target.id === 'sh-url'){
+    $('share-panel').classList.remove('show');
+    document.body.classList.remove('share-open');
+    placeCompass();
+    e.target.blur();
+    return;
+  }
   const tag = (e.target.tagName || '').toUpperCase();
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -4083,9 +4124,13 @@ function renderFrame(dtOverride){
       const worldPerPx = (2 * c.d * fovTan) / H;
       const sh = worldPerPx * c.px;
       const sw = sh * (16.5 / 5.3);
-      const tw = Math.min(sw, sw * ((lb.userData.textW || 120) / 300));
-      const x0 = c.sx - tw / 2 - 4, x1 = c.sx + tw / 2 + 4;
-      const y0 = c.sy - sh / 2, y1 = c.sy + sh / 2;
+      // v2.6.2：避让碰撞盒必须用「屏幕像素」而不是世界单位——此前直接把 sh/sw（世界单位）
+      // 与像素坐标 c.sx/c.sy 比较，移动端/远景碰撞盒被放大 2~3 倍，只放得下 2 个标签。
+      const shPx = c.px;
+      const swPx = shPx * (16.5 / 5.3);
+      const twPx = Math.min(swPx, swPx * ((lb.userData.textW || 120) / 300));
+      const x0 = c.sx - twPx / 2 - 4, x1 = c.sx + twPx / 2 + 4;
+      const y0 = c.sy - shPx / 2, y1 = c.sy + shPx / 2;
       let hit = false;
       for (let m = 0; m < placed.length; m++){
         const p = placed[m];
@@ -4223,6 +4268,13 @@ document.addEventListener('click', () => { __idleN = 0; }, { passive: true, capt
       const v = cam.split(',').map(Number);
       if (v.length === 6 && v.every(x => Number.isFinite(x))){ window.__initCam = v; state.__camTouched = true; }
     }
+    // v2.6.2：桥梁深链要在 buildWorld 前记住桥号——buildBridgeWorld 默认 focusBridge(0)
+    // 会先写 URL bridge=0，覆盖掉地址栏里的 bridge=N
+    const br = qp.get('bridge');
+    if (br !== null){
+      const bi = +br;
+      if (Number.isInteger(bi) && bi >= 0) state.__initBridge = bi;
+    }
     const th = qp.get('theme');
     if (th === 'night' || th === 'light' || th === 'dark') state.__initTheme = th;
     const ly = qp.get('layers');
@@ -4241,6 +4293,14 @@ function syncUrl(){
     if (state.cityId) u.searchParams.set('city', state.cityId);
     if (state.focusLineId && state.focusLineId !== '__all__') u.searchParams.set('line', state.focusLineId);
     else u.searchParams.delete('line');
+    // 桥梁专题：选中桥号写入 URL（v2.6.2，此前分享链接会回落第一座桥）
+    if (state.cityId === 'bridges'){
+      const bv = state.__initBridge != null
+        ? 'bridge-' + state.__initBridge
+        : ($('sel-line') && $('sel-line').value);
+      if (bv && bv.indexOf('bridge-') === 0) u.searchParams.set('bridge', bv.slice(7));
+      else u.searchParams.delete('bridge');
+    } else u.searchParams.delete('bridge');
     if (state.__camTouched && camera){
       // v2.6.1：深链 &cam 尚未被开场块应用前，camera 还在原点——此时写 URL 会把
       // 分享链接改写成 cam=0,0,0,…（视图本身正确，但复制出去的链接丢失视角）。
@@ -4249,10 +4309,9 @@ function syncUrl(){
       const p = camera.position, t = controls.target;
       u.searchParams.set('cam', [p.x, p.y, p.z, t.x, t.y, t.z].map(v => Math.round(v * 10) / 10).join(','));
     } else u.searchParams.delete('cam');
-    // 主题 / 图层（非默认才写入，保持 URL 简洁）
+    // 主题 / 图层（v2.6.2：主题始终显式写入，保证分享链接在浅色设备上也能强制深色/夜景）
     if (state.night) u.searchParams.set('theme', 'night');
-    else if (document.documentElement.getAttribute('data-theme') === 'light') u.searchParams.set('theme', 'light');
-    else u.searchParams.delete('theme');
+    else u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
     // 🌌 星图深链：nationMode 为真、或深链意图尚未消费（__wantNation）时都保留参数，
     // 否则启动期 syncUrl 会抢在 enterNation(900ms) 之前把参数抹掉 → 深链失效。
     if (nationMode || (__wantNation && !__wantNationDone)) u.searchParams.set('nation', '1');
@@ -4274,6 +4333,7 @@ const UI_TEXT = [
     btnCruise: '▶ 沿线巡航', btnTrains: '🚆 列车', btnTimeline: '⏱ 年代', btnProfile: '📈 剖面',
     btnCompare: '⚖ 对比', btnAnnotate: '📍 标注', btnThemeL: '🌙 深色', btnThemeD: '☀ 浅色',
     btnList: '☰ 站点列表', btnLayers: '🗂 图层', btnShot: '📷 截图', btnRec: '🎬 录制',
+    btnListShort: '☰ 站点', btnListToggle: '站点', btnCtrlToggle: '⚙ 视图',
     btnDeeptop: '🏆 深度之最', btnNation: '🗺 全国', btnGlb: '⬇ GLB', btnFull: '⛶ 全屏',
     btnSS: '🔌 屏保', btnNight: '🌃 夜景',
     gShow: '显示', gAnalyze: '分析', gScene: '场景', gTools: '工具与外观',
@@ -4288,6 +4348,7 @@ const UI_TEXT = [
     btnCruise: '▶ Cruise', btnTrains: '🚆 Trains', btnTimeline: '⏱ Timeline', btnProfile: '📈 Profile',
     btnCompare: '⚖ Compare', btnAnnotate: '📍 Annotate', btnThemeL: '🌙 Dark', btnThemeD: '☀ Light',
     btnList: '☰ Stations', btnLayers: '🗂 Layers', btnShot: '📷 Shot', btnRec: '🎬 Record',
+    btnListShort: '☰ Stations', btnListToggle: 'Stations', btnCtrlToggle: '⚙ View',
     btnDeeptop: '🏆 Deepest', btnNation: '🗺 Nation', btnGlb: '⬇ GLB', btnFull: '⛶ Fullscreen',
     btnSS: '🔌 Screensaver', btnNight: '🌃 Night',
     gShow: 'Display', gAnalyze: 'Analyze', gScene: 'Scene', gTools: 'Tools & Theme',
@@ -4311,9 +4372,11 @@ function applyLang(){
   const map = { 'btn-depth-color': T.btnDepth, 'btn-labels': T.btnLabels, 'btn-strata': T.btnStrata,
     'btn-reset': T.btnReset, 'btn-cruise': T.btnCruise, 'btn-trains': T.btnTrains,
     'btn-timeline': T.btnTimeline, 'btn-profile': T.btnProfile, 'btn-compare': T.btnCompare,
+    'btn-annotate': T.btnAnnotate,
     'btn-list-open': T.btnList, 'btn-layers': T.btnLayers, 'btn-screenshot': T.btnShot,
     'btn-rec': T.btnRec, 'btn-deeptop': T.btnDeeptop, 'btn-nation': T.btnNation,
     'btn-glb': T.btnGlb, 'btn-fullscreen': T.btnFull, 'btn-ss': T.btnSS, 'btn-night': T.btnNight,
+    'btn-list-toggle': T.btnListToggle, 'btn-ctrl-toggle': T.btnCtrlToggle,
     'grp-show': T.gShow, 'grp-analyze': T.gAnalyze, 'grp-scene': T.gScene, 'grp-tools': T.gTools };
   Object.entries(map).forEach(([id, txt]) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
   const th = document.getElementById('btn-theme');
@@ -4648,7 +4711,16 @@ let introFrom, introTo;
        （贴地、标签放大到 200px），再反向飞回总览——每次打开都有 2s 穿模。 */
     fitAll(true);
     state.flyTo = null; state.cruise = null;
-    if (!__reduceMotion){
+    /* v2.6.2：?city=bridges&bridge=N 的聚焦飞行会被上面的 fitAll(true) 覆盖，
+       结果深链只选中信息卡、相机停在 11 桥全国总览。这里重新按桥号聚焦。 */
+    const bq = +new URLSearchParams(location.search).get('bridge');
+    const bridgeDeep = world && world.city && world.city.kind === 'bridges' &&
+      Number.isInteger(bq) && bq >= 0 && world.city.bridges && world.city.bridges[bq] ? bq : null;
+    if (bridgeDeep != null){
+      focusBridge(bridgeDeep);
+      state.__initBridge = null;      // 已消费：之后 syncUrl 以当前下拉为准
+      syncUrl();
+    } else if (!__reduceMotion){
       const dir = new THREE.Vector3(0.15, 0.55, 0.95).normalize();
       introTo = camera.position.clone();
       introFrom = world.center.clone().addScaledVector(dir, world.size * 2.2);
@@ -4698,7 +4770,9 @@ document.getElementById('loading').classList.add('hide');
   const qp = new URLSearchParams(location.search);
   if (qp.get('poster') !== '1') return;
   const hide = ['panel-title','panel-ctrl','panel-list','info-card','btn-list-toggle','btn-ctrl-toggle','btn-list-float','hint','note','compass','tour-card'];
-  hide.forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  // v2.6.2：移动端 CSS 用 display:block!important 显示「⚙ 视图」浮钮，普通 inline none 压不住；
+  // 海报模式必须用 inline !important 才能彻底隐藏，输出纯净海报
+  hide.forEach(id => { const e = document.getElementById(id); if (e) e.style.setProperty('display', 'none', 'important'); });
   // v2.6.0：海报模式必须关闭开场动画，否则 introT 会在设置机位后继续覆盖相机
   introT = -1; controls.enabled = true; state.flyTo = null; state.cruise = null;
 
