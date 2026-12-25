@@ -4242,6 +4242,10 @@ function syncUrl(){
     if (state.focusLineId && state.focusLineId !== '__all__') u.searchParams.set('line', state.focusLineId);
     else u.searchParams.delete('line');
     if (state.__camTouched && camera){
+      // v2.6.1：深链 &cam 尚未被开场块应用前，camera 还在原点——此时写 URL 会把
+      // 分享链接改写成 cam=0,0,0,…（视图本身正确，但复制出去的链接丢失视角）。
+      // 待 window.__initCam 消费完毕（开场块置 null）后才允许写。
+      if (window.__initCam) return;
       const p = camera.position, t = controls.target;
       u.searchParams.set('cam', [p.x, p.y, p.z, t.x, t.y, t.z].map(v => Math.round(v * 10) / 10).join(','));
     } else u.searchParams.delete('cam');
@@ -4636,6 +4640,8 @@ let introFrom, introTo;
     camera.near = Math.max(0.5, d / 4000); camera.far = Math.max(camera.far, d * 60);
     camera.updateProjectionMatrix();
     controls.update();
+    window.__initCam = null;          // 已应用：syncUrl 可安全写回真实机位（v2.6.1）
+    syncUrl();                        // 并把启动期被改写/省略的 URL 立刻校正回来
   } else {
     /* v2.6.0：先把相机吸附到 fitAll 的最终机位，再取它作为开场终点。
        旧版此时 camera.position 仍是 (0,0,0)，开场动画会先俯冲到城市原点

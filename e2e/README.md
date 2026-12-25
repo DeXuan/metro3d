@@ -6,7 +6,7 @@
 
 ## 用例分组
 
-- `core.spec.js`（E1–E12）：功能回归，桌面 + 移动双项目。
+- `core.spec.js`（E1–E18）：功能回归，桌面 + 移动双项目。
 - `visual.spec.js`（V1–V4）：**语义级视觉回归**——截图回传浏览器解码后统计颜色多样性，
   判断「城市/星图确实渲染出内容、浅色主题光晕不失效、移动端全图适配且控件不被遮挡」。
   刻意不做 PNG 字节哈希/逐像素 diff：WebGL 在 CI 软件渲染与本地 GPU 间抗锯齿差异大，
@@ -46,18 +46,18 @@ set BASE=https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/ && npx playwright t
 
 ```bash
 npx playwright test -g "E5"             # 单条
-npx playwright test --project=chromium  # 只跑桌面（E1–E11）
-npx playwright test --project=mobile    # 只跑移动端（E12）
+npx playwright test --project=chromium  # 只跑桌面（E1–E11、E13–E15、E17–E18）
+npx playwright test --project=mobile    # 只跑移动端（E12、E16）
 ```
 
 ## 两个 project
 
 | project | 视口 | 覆盖用例 |
 |---|---|---|
-| `chromium` | 1440×900 桌面 | E1–E11（核心功能） |
-| `mobile` | 390×844，`isMobile` + touch | E12（移动端冒烟） |
+| `chromium` | 1440×900 桌面 | E1–E11、E13–E15、E17–E18（核心功能） |
+| `mobile` | 390×844，`isMobile` + touch | E12、E16（移动端冒烟） |
 
-用例标题里带 `E12` 的只在 mobile 跑，其余只在 chromium 跑（配置里用 `grep` / `grepInvert` 切分）。
+用例标题里带 `E12`/`E16` 的只在 mobile 跑，其余只在 chromium 跑（配置里用 `grep` / `grepInvert` 切分）。
 
 ## 用例清单与守护目标
 
@@ -75,6 +75,12 @@ npx playwright test --project=mobile    # 只跑移动端（E12）
 | **E10 渲染健康** | 城市模式等 3s | `renders` 增长，`paused === false` | 渲染循环没死（空闲降帧可以，但不能停帧或误判暂停） |
 | **E11 无静默崩溃** | 切城 → 搜索 → 深埋榜开合 → 星图进出 | 本次会话 `pageerror` / `console.error` / `__diag().errors` 全为空 | try/catch 吞掉的异常也要留证据，防「界面正常但功能已死」 |
 | **E12 移动端冒烟** | 移动视口加载 → 关引导 → 展开视图面板 → 进星图 | 无横向溢出（`scrollWidth ≤ innerWidth + 2`）；`#btn-nation` 可点；`nation === true` | 移动端布局溢出、面板折叠后仍能进星图 |
+| **E13 开场俯冲** | 加载后 12 次采样 `world.cam` | 全程距原点 > 150；落点距离在 0.5–1.5 倍线网尺度之间 | 相机不得先甩到原点再飞回（v2.6.0 修复回归） |
+| **E14 标签避让** | 俯冲结束读 `__lblDbg` | `cand > 30`；`placed ≤ 140`；`hidden > 0`；`placed + hidden === cand` | 标签屏幕恒定尺寸 + 贪心避让计数自洽 |
+| **E15 面板互斥** | 开站点列表 → 开深埋榜 → Esc → 开分享 | 列表不压控制面板；深埋榜不压标题/控制面板；分享打开时控制面板隐藏；Esc 都能关 | 桌面面板层叠与让位规则 |
+| **E16 移动端抽屉** | 移动视口开列表 → 选站 | 抽屉选中后自动收起；信息卡可见；罗盘/浮钮先隐藏后恢复；无横向溢出 | 移动端抽屉与浮钮避让 |
+| **E17 视角深链** | 载入 `?cam=300,200,300,-18,-10,58&rm=1` → 用地址栏链接刷新 | URL 保留原始 `cam`（不被启动期 `syncUrl` 改写成原点）；刷新前后相机一致（±15） | `&cam` 分享链接不失真（v2.6.1 修复回归） |
+| **E18 GLB 导出** | 洛阳模式点 `#btn-glb` | 触发下载 `metro3d-luoyang-*.glb`，文件 > 10 KB | `window.THREE` 导出表完整、GLTFExporter 可跑通（v2.6.1 修复回归） |
 
 ## 关于等待
 

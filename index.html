@@ -881,7 +881,7 @@ window.addEventListener('error', e => {
 </div>
 
 <div id="hint">拖拽旋转 · 滚轮缩放 · 点击站点/列车查看详情 · / 搜索 · R 复位 · T 列车 · 📷 截图 · ⛶ 全屏 · Esc 关闭面板</div>
-<div id="note"><b id="app-ver" style="color:var(--accent)">v2.6.0</b> · <span id="data-snapshot"></span> · <span id="note-text">车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap</span><br><span id="note-text2">线路走向与深度以官方资料为准</span></div>
+<div id="note"><b id="app-ver" style="color:var(--accent)">v2.6.1</b> · <span id="data-snapshot"></span> · <span id="note-text">车站埋深为依据公开资料整理的近似示意值 · 站点坐标源自 OpenStreetMap</span><br><span id="note-text2">线路走向与深度以官方资料为准</span></div>
 
 <div id="loading">
   <div class="spinner"></div>
@@ -56175,7 +56175,11 @@ window.THREE = { WebGLRenderer, Scene, FogExp2, PerspectiveCamera, AmbientLight,
   InstancedMesh, Matrix4, BufferGeometry, Float32BufferAttribute, LineSegments, LineBasicMaterial,
   PlaneGeometry, GridHelper, Box3, Raycaster, Vector2, Clock, DoubleSide, Ray, Plane, Spherical,
   Quaternion, EventDispatcher, MathUtils, MOUSE, TOUCH, BoxGeometry, BufferAttribute,
-  InstancedBufferAttribute, InstancedMesh, DynamicDrawUsage, ConeGeometry, CylinderGeometry, CapsuleGeometry, Shape, ShapeGeometry, Points, PointsMaterial, HemisphereLight, AdditiveBlending, NormalBlending };   // v2.3.0：补 blending 常量（原先 undefined 触发 53~795 条 console 警告）
+  InstancedBufferAttribute, InstancedMesh, DynamicDrawUsage, ConeGeometry, CylinderGeometry, CapsuleGeometry, Shape, ShapeGeometry, Points, PointsMaterial, HemisphereLight, AdditiveBlending, NormalBlending,
+  /* v2.6.1：GLTFExporter 还需要以下符号；缺失会让 instanceof CompressedTexture 抛 TypeError → GLB 导出失败 */
+  ClampToEdgeWrapping, MirroredRepeatWrapping, RepeatWrapping, NearestFilter, LinearFilter,
+  NearestMipmapNearestFilter, LinearMipmapNearestFilter, NearestMipmapLinearFilter, LinearMipmapLinearFilter,
+  RGBAFormat, NoColorSpace, InterpolateDiscrete, InterpolateLinear, PropertyBinding, Source, CompressedTexture };   // v2.3.0：补 blending 常量（原先 undefined 触发 53~795 条 console 警告）
 /* OrbitControls：闭包隔离，three 内部符号由本模块作用域提供 */
 window.OrbitControls = (() => {
 
@@ -61827,6 +61831,10 @@ function syncUrl(){
     if (state.focusLineId && state.focusLineId !== '__all__') u.searchParams.set('line', state.focusLineId);
     else u.searchParams.delete('line');
     if (state.__camTouched && camera){
+      // v2.6.1：深链 &cam 尚未被开场块应用前，camera 还在原点——此时写 URL 会把
+      // 分享链接改写成 cam=0,0,0,…（视图本身正确，但复制出去的链接丢失视角）。
+      // 待 window.__initCam 消费完毕（开场块置 null）后才允许写。
+      if (window.__initCam) return;
       const p = camera.position, t = controls.target;
       u.searchParams.set('cam', [p.x, p.y, p.z, t.x, t.y, t.z].map(v => Math.round(v * 10) / 10).join(','));
     } else u.searchParams.delete('cam');
@@ -62221,6 +62229,8 @@ let introFrom, introTo;
     camera.near = Math.max(0.5, d / 4000); camera.far = Math.max(camera.far, d * 60);
     camera.updateProjectionMatrix();
     controls.update();
+    window.__initCam = null;          // 已应用：syncUrl 可安全写回真实机位（v2.6.1）
+    syncUrl();                        // 并把启动期被改写/省略的 URL 立刻校正回来
   } else {
     /* v2.6.0：先把相机吸附到 fitAll 的最终机位，再取它作为开场终点。
        旧版此时 camera.position 仍是 (0,0,0)，开场动画会先俯冲到城市原点
@@ -62406,7 +62416,7 @@ document.getElementById('loading').classList.add('hide');
 })();
 
 /* ---------------- 应用版本与 OTA 清单地址（build.py 注入，勿手改） ---------------- */
-const __APP_VERSION = 'v2.6.0';
+const __APP_VERSION = 'v2.6.1';
 const __OTA_URL = 'https://dexuan.github.io/metro3d/ota-manifest.js';
 
 /* ---------------- OTA 更新提醒（页面端） ---------------- */

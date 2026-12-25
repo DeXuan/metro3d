@@ -43,7 +43,7 @@ Single self-contained file: Three.js r160 + OrbitControls + all data inlined. **
 
 | Metric | Value |
 |---|---|
-| Cities | **53** (51 mainland + Taipei / Taoyuan / Kaohsiung / Macau / Hong Kong) |
+| Cities | **53** (46 mainland cities + 1 Beijing–Tianjin–Hebei HSR feature + 6 HK/Macau/Taiwan cities: Hong Kong / Macau / Taipei / Taoyuan / Kaohsiung / Taichung) |
 | Lines | **377** (all with opening-year metadata) |
 | Stations | **8,180** (2,241 transfer entries, 27.4%) |
 | Rivers | 46 cities |
@@ -65,7 +65,7 @@ metro3d/
 │   ├── check_data.py   # Data quality self-check (CI runs this)
 │   ├── check_html.py   # HTML/PWA/meta structure check (CI runs this)
 │   └── check_errors.py # Silent-failure gate (CI runs this)
-├── e2e/                # Playwright regression (E1–E16 + visual V1–V4)
+├── e2e/                # Playwright regression (E1–E18 + visual V1–V4)
 ├── docs/screenshots/
 ├── DEPLOY.md / deploy.sh / deploy.bat
 └── README.md / README.en.md / CONTRIBUTING.md / CHANGELOG.md

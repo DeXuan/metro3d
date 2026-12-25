@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Metro 3D · 浏览器端核心回归（E1–E16）
+ * Metro 3D · 浏览器端核心回归（E1–E18）
  *
  * 断言对象一律是「可观测状态」：window.__diag()、DOM 文本/显隐、URL。
  * 不做实现细节断言（内部变量、three.js 对象结构），因此允许渲染层重构。
@@ -464,4 +464,42 @@ test('E16 移动端抽屉：选站后自动收起，信息卡可见，浮钮让�
     cw: document.documentElement.clientWidth,
   }));
   expect(m.sw, '选站后不应横向溢出').toBeLessThanOrEqual(m.cw + 2);
+});
+
+test('E17 视角深链：&cam 载入后地址栏保留原机位，用链接刷新后视角一致（v2.6.1）', async ({ page }) => {
+  const WANT = [300, 200, 300];
+  // rm=1 关掉自动旋转，相机保持不动，便于比对
+  await boot(page, '?city=shanghai&cam=300,200,300,-18,-10,58&rm=1');
+  await page.waitForTimeout(800);
+
+  const q = await page.evaluate(() => location.search);
+  expect(q, '启动期 syncUrl 不得把 &cam 覆写成原点').toContain('cam=300%2C200%2C300%2C-18%2C-10%2C58');
+
+  const near = (a, b) => Math.abs(a - b) <= 15;
+  const cam1 = (await diag(page)).world.cam;
+  expect(near(cam1[0], WANT[0]) && near(cam1[1], WANT[1]) && near(cam1[2], WANT[2]),
+    `相机应落在深链机位附近（实际 ${cam1}）`).toBe(true);
+
+  // 用地址栏里的链接重新加载（等价于复制分享链接后再打开）
+  await boot(page, q);
+  await page.waitForTimeout(500);
+  const cam2 = (await diag(page)).world.cam;
+  expect(near(cam2[0], cam1[0]) && near(cam2[1], cam1[1]) && near(cam2[2], cam1[2]),
+    `刷新后相机应与分享时一致（前 ${cam1} / 后 ${cam2}）`).toBe(true);
+});
+
+test('E18 GLB 导出：点击导出可下载非空 .glb（v2.6.1）', async ({ page }) => {
+  test.setTimeout(60_000);
+  const fs = require('fs');
+  // 选小城（洛阳）缩短导出耗时；rm=1 让渲染静下来
+  await boot(page, '?city=luoyang&rm=1');
+  await page.waitForTimeout(800);
+
+  const [dl] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.click('#btn-glb'),
+  ]);
+  expect(dl.suggestedFilename(), '应下载 .glb 文件').toMatch(/^metro3d-luoyang-.*\.glb$/);
+  const size = fs.statSync(await dl.path()).size;
+  expect(size, 'GLB 不应为空文件').toBeGreaterThan(10_000);
 });
