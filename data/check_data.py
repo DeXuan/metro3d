@@ -147,6 +147,75 @@ for c in d['cities']:
         if b.get('year') is not None and not isinstance(b.get('year'), int):
             issues.append(f"{bw}: year 必须是整数（实际 {type(b.get('year')).__name__}）")
 
+# ---- v2.6.4 补充校验：起终点 / 环线闭合 / 越江相邻站 / 地标 / 河流 / 桥梁坐标 ----
+import math
+
+def _km(a, b):
+    dx = (a['lng'] - b['lng']) * 111.32 * math.cos(a['lat'] * math.pi / 180)
+    dy = (a['lat'] - b['lat']) * 110.54
+    return math.hypot(dx, dy)
+
+def _coord_ok(o):
+    return 73 < (o.get('lng') or 0) < 136 and 3 < (o.get('lat') or 0) < 54
+
+for c in d['cities']:
+    where = c.get('name', '?')
+    by_id = {l['id']: l for l in (c.get('lines') or [])}
+    by_name = {l['name']: l for l in (c.get('lines') or [])}
+    for l in (c.get('lines') or []):
+        sts = l.get('stations') or []
+        if not sts: continue
+        st_names = {s['name'] for s in sts}
+        if not l.get('loop'):
+            if l.get('from') != sts[0]['name'] or l.get('to') != sts[-1]['name']:
+                issues.append(f"{where}/{l.get('id')}: from/to({l.get('from')}/{l.get('to')}) 与首末站({sts[0]['name']}/{sts[-1]['name']}) 不一致")
+            # 官方环线首末站相邻（<2.5km）且名称含「环线」时必须标 loop，否则管线渲染留缺口
+            if _km(sts[0], sts[-1]) < 2.5 and ('环' in (l.get('name') or '') or '环' in (l.get('from') or '')):
+                issues.append(f"{where}/{l.get('id')}({l.get('name')}): 环线首末站仅 {_km(sts[0], sts[-1]):.2f} km 但未标 loop=true")
+        else:
+            if _km(sts[0], sts[-1]) > 8:
+                issues.append(f"{where}/{l.get('id')}: loop=true 但首末站相距 {_km(sts[0], sts[-1]):.1f} km（疑似误标）")
+    # 越江记录：line/from/to 必须是同一条线的相邻站对
+    r = c.get('river')
+    if r is not None:
+        if not isinstance(r, dict) or not isinstance(r.get('points'), list) or len(r['points']) < 2:
+            issues.append(f"{where}: river.points 点数不足")
+        else:
+            for p in r['points']:
+                if not isinstance(p, list) or len(p) != 2 or not (73 < p[0] < 136 and 3 < p[1] < 54):
+                    issues.append(f"{where}: river.points 存在越界点 {p}"); break
+            wm = r.get('widthM')
+            if wm is not None and (not isinstance(wm, (int, float)) or not (10 <= wm <= 10000)):
+                issues.append(f"{where}: river.widthM 异常 {wm}")
+        for cr in (r.get('crossings') or []):
+            ln = by_id.get(cr.get('line')) or by_name.get(cr.get('line'))
+            if not ln:
+                # 跨线共桥标注（如 S3 与高铁共桥）允许按跨城/线路名解析不到时不报线路错误，只校验 from/to 站点在城内存在
+                all_st_names = {s['name'] for x in (c.get('lines') or []) for s in x['stations']}
+                if cr.get('from') not in all_st_names or cr.get('to') not in all_st_names:
+                    issues.append(f"{where}: 越江 {cr.get('label', cr.get('from'))} from/to 不在本城站点中")
+            else:
+                names = [s['name'] for s in ln['stations']]
+                i1 = names.index(cr['from']) if cr.get('from') in names else -1
+                i2 = names.index(cr['to']) if cr.get('to') in names else -1
+                if i1 < 0 or i2 < 0 or abs(i1 - i2) != 1:
+                    issues.append(f"{where}/{cr.get('line')}: 越江站对 {cr.get('from')}—{cr.get('to')} 不是相邻站")
+    for lm in (c.get('landmarks') or []):
+        if not _coord_ok(lm):
+            issues.append(f"{where}/{lm.get('name')}: 地标坐标越界")
+        h = lm.get('h')
+        if not isinstance(h, (int, float)) or not (2 <= h <= 1000):
+            issues.append(f"{where}/{lm.get('name')}: 地标高度 h 异常 {h}")
+        if not isinstance(lm.get('type'), str) or not lm.get('type'):
+            issues.append(f"{where}/{lm.get('name')}: 地标 type 缺失")
+    for b in (c.get('bridges') or []):
+        if isinstance(b.get('points'), list):
+            for pt in b['points']:
+                if not isinstance(pt, list) or len(pt) != 2 or not (73 < pt[0] < 136 and 3 < pt[1] < 54):
+                    issues.append(f"{where}/{b.get('name')}: 桥梁 points 越界 {pt}"); break
+        if not isinstance(b.get('deckH'), (int, float)) or b.get('deckH', 0) <= 0:
+            issues.append(f"{where}/{b.get('name')}: 桥面高度 deckH 异常 {b.get('deckH')}")
+
 metro = [c for c in d['cities'] if c.get('kind') != 'bridges']
 print('数据自检：城市 %d / 线路 %d / 站点 %d / 桥梁 %d 座' % (
     len(metro),

@@ -16,7 +16,7 @@
 ## ✨ Highlights
 
 - **Real coordinates, exaggerated depth** — WGS84 projection at 1 unit = 100 m; vertical exaggeration 30×–400× (adjustable) makes 15 m-deep tunnels legible at 60 km scale
-- **53 cities / 377 lines / 8,180 stations** — official line colors, loop lines closed, transfer stations linked
+- **53 cities / 377 lines / 8,180 stations** — official line colors, all 10 loop lines closed, transfer stations linked
 - **Station search** — fuzzy search across all 8,180 stations and 11 bridges, cross-city camera fly-to
 - **Live trains** — synthetic headway service gliding along real track curves (above ground, under rivers)
 - **Network growth timeline** — drag the year slider (1969→2026) to replay how each city's network grew
@@ -50,7 +50,7 @@ Single self-contained file: Three.js r160 + OrbitControls + all data inlined. **
 | Landmarks | 99 (30 cities) |
 | River-crossing markers | 47 (19 cities) |
 | Airports | 26 (23 cities) |
-| File size | 2.6 MB (≈586 KB gzipped, nginx default) |
+| File size | ~2.7 MB (≈592 KB gzipped, nginx default) |
 
 ## 🗂 Project Structure
 
@@ -65,7 +65,7 @@ metro3d/
 │   ├── check_data.py   # Data quality self-check (CI runs this)
 │   ├── check_html.py   # HTML/PWA/meta structure check (CI runs this)
 │   └── check_errors.py # Silent-failure gate (CI runs this)
-├── e2e/                # Playwright regression (E1–E20 + visual V1–V4)
+├── e2e/                # Playwright regression (E1–E35 + visual V1–V4)
 ├── docs/screenshots/
 ├── DEPLOY.md / deploy.sh / deploy.bat
 └── README.md / README.en.md / CONTRIBUTING.md / CHANGELOG.md

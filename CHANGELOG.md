@@ -2,6 +2,74 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.6.4] — 2026-12-25
+
+本轮为「六维度并行审计（相机/性能/UI/数据/PWA/无障碍）+ 逐条对抗复核 + UI 矩阵实测」后的深度修复版，共修复 41 项经确认的问题（另有 7 项疑似问题经独立复核判定为非缺陷）。
+
+### 相机与场景交互（P1）
+
+- **星图点击城市不再「飞回太空再折返」**：`nationEnterCity` 原先在 `exitNation` 的非即时 `fitAll`（只排 `flyTo`、不动相机）之后把 `introTo` 取成星图机位，且残留 `flyTo` 在开场扫入结束后二次飞行；现在先清空 `flyTo` 并 `fitAll(true)` 吸附目标城市机位，再从城市尺度轨道做一段短俯冲
+- **切城市/退出星图后缩放限制按本次城市更新**：`fitAll` 原先只在即时分支更新 `min/maxDistance` 与 `near/far`，退出星图或小城市切换后相机被星图/上一城的距离限制弹回锁死；现在 instant 与飞行分支统一更新限制
+- **桥梁特写不再被全国总览 `minDistance` 夹回 634.6**：`focusBridge` 按单桥尺度（60~445）设置距离限制与裁剪面；「全部大桥 · 全国总览」下拉选项真正可用，`R` 复位恢复全部桥体亮度
+
+### OTA 与 PWA（安全 / 正确性）
+
+- **版本号改为语义化元组比较**：JS 页面端、`deploy-ota.sh`、`deploy-ota.ps1` 原先都把数字直接拼接成整数，导致 `v2.6.10`(2610) > `v2.7.0`(270)，跨位后新版永远被判为旧版；现在统一按 `major.minor.patch` 逐段比较
+- **`?ota=` 清单地址增加白名单校验**：原先任意 URL 都会以 `<script src>` 注入页面（反射型脚本注入）；现在仅接受同源地址或白名单域名 `dexuan.github.io`（https），并清理注入标签、加超时保护
+- **Service Worker 不再把 OTA 清单钉死在旧版本**：`ota-manifest.js` / `version.json` 改为 network-first（`no-store`），所有缓存写入前先校验 `resp.ok`；`build.py` 构建时把 `sw.js` 的 `CACHE` 同步为 `metro3d-v<版本>`，确保发版即激活新 SW、清理旧缓存
+
+### 数据与校验门禁
+
+- **10 条官方环线全部首尾闭合**：补标上海 4、西安 8、重庆环线、武汉 12、哈尔滨 3、成都 7、广州 11 号线 `loop:true`（此前渲染留缺口，README「环线闭合」名不副实）；上海 4 号线 `from/to` 由不存在的「宜山路（环线）」改为真实首末站「宜山路 / 虹桥路」
+- **`check_data.py` 扩至桥梁/河流/越江/地标/环线维度**：新增 `from/to` 与首末站一致、环线闭合判定、越江 `from/to` 必须是同线相邻站对（兼容跨线共桥标注）、地标/河流/桥梁坐标与高度合法性检查
+- **`build.py --check` 补漏**：未替换的 `__APP_VER__`/`__OTA_URL__` 占位符与 `sw.js` 缓存版本不一致现在都会使检查失败（原先 `ok=False` 被后一行 `ok=True` 覆盖）
+
+### UI 排版与视觉一致性
+
+- **桌面控制面板矮视口可滚动**：`#panel-ctrl` 补 `max-height:calc(100vh - 28px)` 与滚动（1440×600 等半屏窗口下「浅色/夜景/截图/录制/GLB/标注」不再被裁出屏幕且滚不到）
+- **居中卡片不再先偏半屏再回弹**：`#tour-card` / `#anno-card` 改用纯淡入动画 `panelFade`，不再被 `panelIn` 的 `transform` 覆盖 `translate(-50%,-50%)`
+- **移动端对比面板不再压住顶部标题**：`#cmp-panel` 从 `top:56px` 移至 `156px`（原位置会遮住城市/线路下拉与搜索框）；星图模式下站点抽屉、浮钮与底部时间轴分层不再互压
+- **窄桌面（861~1000px）罗盘避让**：打开站点列表/对比/深度之最时罗盘移到控制面板下方，不再推进标题面板挡住「分享」按钮
+- **面板互斥补强**：打开分享面板时同时收起对比/图层/深度之最，关闭按钮不再被压住点不到；`#anno-card` 支持 `Esc` 关闭并归还焦点
+- **浅色主题细节**：换乘站图例 `.lg-ring` 描边改为深灰（原白描边在白底 1:1 隐形）、星图时间轴滑块 `accent-color` 改用 `var(--accent)`、线路色文字按背景亮度自动混色至对比度 ≥4.5:1（如浅底黄色线 1.37:1 修正）、信息卡与统计行同步
+
+### 功能、性能与资源
+
+- **修复桥梁模式点「地层参考面」抛 TypeError**：桥梁专题直接给出提示并返回，不再污染 `__diag().errors`
+- **自适应画质降级真正生效**：`buildCityLandmarks` 返回值赋给 `worldLandmarkGroup`（原始终为 `null` 的死代码）；降级时同时隐藏地标与地形组
+- **删除 120ms 冗余渲染定时器的反逻辑**：原守卫写反，rAF 正常时每 120ms 额外多渲染一次；改为仅在 rAF 停摆（>300ms 无帧）且页面可见时补帧
+- **标注与非帝王墓葬标签恢复显示**：标签 LOD 原先没有 `anno`/`tomb` 分支直接 `return`（标签永不显示）；现支持「我的标注」常显、非帝王墓葬近景显示
+- **标签画布按文字宽度裁剪**：避免短站名也分配 300px 宽画布，标签画布总内存大幅下降（约降 40%+），同步修正主题切换重绘与屏幕碰撞盒宽度
+- **标签避让候选对象池 + 列车切线零分配**：每帧约 200 个候选对象与每列车 3 个 `Vector3` 改为复用，降低 GC 压力
+- **桥梁地面网格入场景并正确释放**：原网格挂到未入场景的 `grouped`（既不显示又在切换城市时泄漏），现挂到桥梁 `root`；`grouped` 重建前调用 `disposeObj`
+- **星图退出释放纹理/几何引用**：清空 `nationLabels`/`nationGlows`/`nationBuckets` 等模块级数组，切主题不再遍历已 dispose 的材质；星图内按 `R` 只回全国机位、不再把城市线网重建叠在星图上
+
+### 深链与 URL 同步
+
+- `?line=` 校验是否属于当前城市（非法/跨城回退全网总览，不再把全网压暗到 14% 且下拉空白）
+- `bridge=` 仅在桥梁专题内生效、校验上界，URL 始终以当前下拉选择为准（消除 `__initBridge` 粘滞）
+- `year=` 与城市时间轴双向同步（开启时写入、关闭时移除；退出星图且城市未开时间轴时不再残留 `year` 导致刷新误开城市时间轴）
+
+### 无障碍与国际化
+
+- **Esc 链路重构**：在面板内的下拉框（`#cmp-a`/`#lp-era`）、标注输入框、分享链接框上按 `Esc` 均可关闭对应弹层并归还焦点到触发按钮；关闭深度之最归还 `#btn-deeptop` 焦点
+- **弹层语义与焦点**：对比/图层/剖面/深度之最/标注/分享面板补 `role="dialog"` 及 `aria-label(ledby)`，统计行 `aria-live="polite"`；开关按钮自动同步 `aria-pressed`，展开类按钮同步 `aria-expanded`/`aria-controls`
+- **首访引导可键盘操作**：`role="dialog" aria-modal="true"`，打开自动聚焦「开始探索」，支持 `Esc` 与遮罩点击关闭，期间其余控件移出 Tab 序列；支持英文文案与 `?tour=0` 跳过深链，`sessionStorage` 兜底
+- **减少动态覆盖镜头飞行**：`prefers-reduced-motion` / `&rm=1` 下 `fitAll` 与 `flyTo` 立即到位，不再播放 1.1s 运镜
+- **英文模式一致性**：`<html lang>` 与 `document.title` 同步英文，面板标题/图层项/分享/深度之最标题、统计行、图例、信息卡类型、搜索空态、常见 toast、引导卡与巡航/录制/全国/播放按钮的状态文案均按语言切换，交互后不再退回中文
+
+### 发布与部署配置
+
+- **GitHub Pages 站点元数据**：`deploy-pages.yml` 在构建 Pages 产物时把 `canonical` / `og:url` / `og:image` / JSON-LD `url` 改写为 Pages 域名（原样保留自建站 `:9006` 指向），并把 `poster/og-cover.jpg` 一并发布使 og 图片可达
+- **`release.yml`**：`workflow_dispatch` 增加必填 `tag` 输入并透传 `tag_name`，补齐 `check_html.py`、`check_errors.py` 门禁与 `timeout-minutes` / `concurrency`
+- **`deploy.bat` 与 `deploy.sh` 对齐**：Windows 部署脚本现在也同步 `manifest.json`/`sw.js`/`version.json`/`ota-manifest.js`/`icons/*.png` 并备份这些文件；`manifest.json` 补 `id`/`scope`/`lang`/`dir` 与图标 `purpose:"any"`
+
+### 测试与验收
+
+- 新增 `e2e/tests/v264.spec.js`（E21–E35，15 条）：星图单段俯冲、退出星图距离限制恢复、桥梁特写/全国总览、非法与跨城深链回退、输入框内 `Esc`、`year` 双向同步、矮视口滚动、移动端对比面板、窄桌面罗盘、OTA 版本比较与白名单、英文模式、标签画布内存、标注标签可见
+- E2E 全量 **39/39 通过**（E1–E35 + V1–V4，桌面 1440×900 + 移动 390×844）；四项静态门禁（`build.py --check` / `check_data.py` / `check_html.py` / `check_errors.py`）全绿
+- README / README.en / DEPLOY / e2e README 同步更新；12 张页面截图与 `hero.gif` 按 v2.6.4 产物重新生成
+
 ## [2.6.3] — 2026-12-25
 
 ### 修复

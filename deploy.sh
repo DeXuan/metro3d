@@ -22,13 +22,13 @@ echo "==> [1/3] 确保远端目录存在"
 ssh "$HOST" "mkdir -p $REMOTE_DIR"
 
 echo "==> [2/3] 备份远端旧版"
-ssh "$HOST" "cp -f $REMOTE_DIR/index.html $REMOTE_DIR/index.html.bak-\$(date +%Y%m%d-%H%M%S) 2>/dev/null || true"
+ssh "$HOST" "mkdir -p $REMOTE_DIR/icons; for f in index.html manifest.json sw.js version.json ota-manifest.js; do if [ -f $REMOTE_DIR/\$f ]; then cp -f $REMOTE_DIR/\$f $REMOTE_DIR/\$f.bak-\$(date +%Y%m%d-%H%M%S); fi; done"
 
-echo "==> [3/3] 上传 index.html ($(du -h $LOCAL_FILE | cut -f1)) + PWA 资源"
+echo "==> [3/3] 上传 index.html ($(du -h $LOCAL_FILE | cut -f1)) + PWA/OTA 资源 + 图标"
 scp "$LOCAL_FILE" "$HOST:$REMOTE_DIR/"
-scp manifest.json sw.js version.json ota-manifest.js "$HOST:$REMOTE_DIR/" 2>/dev/null || true
+scp manifest.json sw.js version.json ota-manifest.js "$HOST:$REMOTE_DIR/"
 ssh "$HOST" "mkdir -p $REMOTE_DIR/icons"
-scp icons/*.png "$HOST:$REMOTE_DIR/icons/" 2>/dev/null || true
+scp icons/*.png "$HOST:$REMOTE_DIR/icons/"
 
 echo "✅ 部署完成"
 if [[ -n "$PUBLIC_URL" ]]; then

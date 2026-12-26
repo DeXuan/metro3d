@@ -32,6 +32,23 @@ jobs:
           mkdir -p dist
           cp index.html manifest.json sw.js version.json ota-manifest.js dist/
           cp -r icons dist/icons
+          mkdir -p dist/poster
+          cp poster/og-cover.jpg dist/poster/og-cover.jpg
+      - name: 校正 Pages 站点的 canonical / og:url / og:image 为本站域名（避免指向自建站 :9006）
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'dist/index.html'
+          h = io.open(p, encoding='utf-8').read()
+          self_site = 'https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/'
+          pages = 'https://dexuan.github.io/metro3d/'
+          h = h.replace(self_site, pages)
+          io.open(p, 'w', encoding='utf-8', newline='
+').write(h)
+          assert pages in h and self_site not in h
+          print('[pages] canonical/og:url/og:image ->', pages)
+          PY
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

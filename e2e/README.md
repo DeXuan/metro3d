@@ -7,6 +7,7 @@
 ## 用例分组
 
 - `core.spec.js`（E1–E20）：功能回归，桌面 + 移动双项目。
+- `v264.spec.js`（E21–E35）：v2.6.4 审计修复回归——星图单段俯冲、相机距离限制、桥梁特写/总览、深链校验、Esc 输入框关闭、矮视口/窄桌面/移动端布局、OTA 版本比较与白名单、英文模式、标签画布内存与标注可见。
 - `visual.spec.js`（V1–V4）：**语义级视觉回归**——截图回传浏览器解码后统计颜色多样性，
   判断「城市/星图确实渲染出内容、浅色主题光晕不失效、移动端全图适配且控件不被遮挡」。
   刻意不做 PNG 字节哈希/逐像素 diff：WebGL 在 CI 软件渲染与本地 GPU 间抗锯齿差异大，
@@ -46,15 +47,15 @@ set BASE=https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/ && npx playwright t
 
 ```bash
 npx playwright test -g "E5"             # 单条
-npx playwright test --project=chromium  # 只跑桌面（E1–E11、E13–E15、E17–E19）
-npx playwright test --project=mobile    # 只跑移动端（E12、E16）
+npx playwright test --project=chromium  # 只跑桌面（E1–E11、E13–E15、E17–E19、E21–E35）
+npx playwright test --project=mobile    # 只跑移动端（E12、E16、E20）
 ```
 
 ## 两个 project
 
 | project | 视口 | 覆盖用例 |
 |---|---|---|
-| `chromium` | 1440×900 桌面 | E1–E11、E13–E15、E17–E19（核心功能） |
+| `chromium` | 1440×900 桌面 | E1–E11、E13–E15、E17–E19、E21–E35（核心功能 + v2.6.4 回归） |
 | `mobile` | 390×844，`isMobile` + touch | E12、E16、E20（移动端冒烟） |
 
 用例标题里带 `E12`/`E16`/`E20` 的只在 mobile 跑，其余只在 chromium 跑（配置里用 `grep` / `grepInvert` 切分）。
@@ -83,6 +84,21 @@ npx playwright test --project=mobile    # 只跑移动端（E12、E16）
 | **E18 GLB 导出** | 洛阳模式点 `#btn-glb` | 触发下载 `metro3d-luoyang-*.glb`，文件 > 10 KB | `window.THREE` 导出表完整、GLTFExporter 可跑通（v2.6.1 修复回归） |
 | **E19 桥梁深链** | `?city=bridges&bridge=2&rm=1` | 相机距原点 < 12000（特写约 8400，总览约 17000）；下拉 `bridge-2`；URL 保留 `bridge=2` | 开场动画不得覆盖桥梁聚焦飞行（v2.6.2 修复回归） |
 | **E20 移动端标签** | 390x844 上海等 3s | `__lblDbg.placed > 5`（修复前为 2） | 标签碰撞盒按屏幕像素计算（v2.6.2 修复回归） |
+| **E21 星图单段俯冲** | 北京 → 星图 → 点上海 | 采集中任一帧 `anim.intro && anim.flying` 即为失败 | `nationEnterCity` 不得在扫入结束后二次飞行（v2.6.4） |
+| **E22 距离限制恢复** | 上海 → 星图 → Esc → 切台中 | `limits.min < 300` 且 `camDist < 400` | 退出星图/切小城市后 OrbitControls 限制按新城市更新（v2.6.4） |
+| **E23 桥梁特写** | `?city=bridges&bridge=10&rm=1` | `camDist < 160`，`limits.min < 40` | 桥梁特写不被全国总览 `minDistance` 夹远（v2.6.4） |
+| **E24 桥梁总览** | `?city=bridges` → 下拉选「全部大桥」 | URL 无 `bridge=`，`camDist > 5000` | 「全部大桥 · 全国总览」可用（v2.6.4） |
+| **E25 输入框 Esc** | 对比面板聚焦 `#cmp-a` / 图层 `#lp-era` / 标注 `#anno-name` 按 Esc | 三个弹层都关闭，标注按钮不 `.on` | 面板内下拉/输入框的 Esc 关闭路径（v2.6.4） |
+| **E26 非法 line 深链** | `?city=shanghai&line=nonexistent` | 下拉回 `__all__`，URL 不含非法 line | 深链线路归属校验（v2.6.4） |
+| **E27 跨城 bridge 深链** | `?city=shanghai&bridge=2` 后切桥梁专题 | 下拉 `bridge-0`，URL 不含 `bridge=2` | `__initBridge` 粘滞修复（v2.6.4） |
+| **E28 年份同步** | `?year=2010` 开关时间轴/拖 2015；星图滑 2010 后 Esc | URL 随开关写入/移除、退出星图不残留 | `year` 与城市时间轴/星图双向同步（v2.6.4） |
+| **E29 矮视口滚动** | 1440×600 打开控制面板 | `scrollHeight > clientHeight`；滚到底「夜景」完整可见 | 桌面控制面板矮视口可滚动（v2.6.4） |
+| **E30 移动端对比面板** | 390×844 打开对比 | 与标题面板交集面积为 0 | 移动端对比面板不压顶部选择/搜索（v2.6.4） |
+| **E31 窄桌面罗盘** | 900×700 打开站点列表 | 分享按钮中心 `elementFromPoint` 为 `btn-share` | 861–1000px 罗盘避让不挡分享按钮（v2.6.4） |
+| **E32 OTA 安全** | `__otaTest.cmp` / `resolveUrl` | `v2.7.0 > v2.6.10`；外域 URL 为 null；官方 Pages URL 通过 | 语义化版本比较 + `?ota=` 白名单（v2.6.4） |
+| **E33 英文模式** | `locale: en-US` 启动并点巡航 | `lang=en`、标题英文、`View Controls`、按钮无中文 | 英文 UI 不回退中文（v2.6.4） |
+| **E34 标签画布** | 上海等 1.5s 读 `labels.canvasMB` | `< 150MB`（修复前 ~200MB） | 标签画布按文字宽度裁剪（v2.6.4） |
+| **E35 标注标签** | 预置 localStorage 标注后进上海 | `labels.annoVisible > 0` | 我的标注标签真正显示（v2.6.4） |
 
 ## 关于等待
 
@@ -116,6 +132,6 @@ test('E13 xxx', async ({ page }) => {
 
 ## CI
 
-`.github/workflows/ci.yml` 的 `e2e` job：跑完 3 项静态检查（`data/build.py --check`、
-`data/check_data.py`、`data/check_html.py`）之后，`npm ci` + `playwright install --with-deps
+`.github/workflows/ci.yml` 的 `e2e` job：跑完 4 项静态检查（`data/build.py --check`、
+`data/check_data.py`、`data/check_html.py`、`data/check_errors.py`）之后，`npm ci` + `playwright install --with-deps
 chromium` + `npx playwright test`。失败时上传 `e2e/test-results` 作为 artifact。

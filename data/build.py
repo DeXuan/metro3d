@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'index.html')
 DATA = os.path.join(ROOT, 'data', 'metro_all.json')
 APP_JS = os.path.join(ROOT, 'src', 'app.js')
+SW_JS = os.path.join(ROOT, 'sw.js')
 APP_MARK = '/*__APP_INLINE__*/'
 APP_BEGIN = '/*__APP_BEGIN__*/'
 APP_END = '/*__APP_END__*/'
@@ -80,10 +81,17 @@ def check_app(h=None):
     return True
 
 def inline(blob):
-    h = io.open(HTML, encoding='utf-8').read()
-    i0 = h.index('const METRO_DATA = ')
-    i1 = h.index(';\n', h.index('"cities"', i0))
-    write_html(h[:i0] + 'const METRO_DATA = ' + blob + h[i1:])
+    """把数据写入 index.html 与 src/app.js（两处都内嵌 METRO_DATA，check_app 要求逐字节一致）"""
+    for path in (HTML, APP_JS):
+        h = io.open(path, encoding='utf-8').read()
+        i0 = h.index('const METRO_DATA = ')
+        i1 = h.index(';\n', h.index('"cities"', i0))
+        h2 = h[:i0] + 'const METRO_DATA = ' + blob + h[i1:]
+        if h2 != h:
+            if path == HTML:
+                write_html(h2)
+            else:
+                io.open(path, 'w', encoding='utf-8', newline='\n').write(h2)
 
 def check(blob):
     h = io.open(HTML, encoding='utf-8').read()
@@ -94,11 +102,18 @@ def check(blob):
         print('[build] 数据不一致：index.html 内联数据与 data/metro_all.json 不同步')
         print('        请运行: python data/build.py')
         return False
-    if '__APP_VER__' in h:
-        print('[build] 占位符 __APP_VER__ 未替换——请运行 python data/build.py')
+    ok = True
+    if '__APP_VER__' in h or '__OTA_URL__' in h:
+        print('[build] 占位符 __APP_VER__ / __OTA_URL__ 未替换——请运行 python data/build.py')
+        ok = False
+    # Service Worker 缓存名必须与当前版本一致，否则新版本发布不会触发新 install/清理旧缓存
+    sw = io.open(SW_JS, encoding='utf-8').read()
+    cl = io.open(os.path.join(ROOT, 'CHANGELOG.md'), encoding='utf-8').read()
+    mv = re.search(r'^## \[(\d+\.\d+\.\d+)\]', cl, re.M)
+    if mv and ('metro3d-v' + mv.group(1)) not in sw:
+        print('[build] sw.js 的 CACHE 版本号与 CHANGELOG v%s 不一致——请运行 python data/build.py' % mv.group(1))
         ok = False
     mods = re.findall(r'<script type="module">(.*?)</script>', h, re.S)
-    ok = True
     for k, s in enumerate(mods):
         tmp = os.path.join(ROOT, f'_ci_check_{k}.mjs')
         io.open(tmp, 'w', encoding='utf-8').write(s)
@@ -144,6 +159,12 @@ def sync_ota():
     h = io.open(HTML, encoding='utf-8').read()
     h = apply_placeholders(h, ver)
     write_html(h)
+    # 同步 SW 缓存版本号：sw.js 字节变化 → 浏览器安装新 SW → 激活时清理 metro3d-* 旧缓存
+    sw = io.open(SW_JS, encoding='utf-8').read()
+    sw2 = re.sub(r"const CACHE = 'metro3d-[^']*';", "const CACHE = 'metro3d-v" + ver.lstrip('v') + "';", sw, count=1)
+    if sw2 != sw:
+        io.open(SW_JS, 'w', encoding='utf-8', newline='\n').write(sw2)
+        print('[build] sw.js 缓存名同步为 metro3d-v' + ver.lstrip('v'))
     md5 = hashlib.md5(h.encode('utf-8')).hexdigest()
     size_kb = len(h.encode('utf-8')) // 1024
     data = {'version': ver, 'released': released, 'hash': md5,

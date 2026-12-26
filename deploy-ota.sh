@@ -54,7 +54,19 @@ local_version(){
     echo ""
   fi
 }
-ver_num(){ echo "$1" | tr -cd '0-9'; }   # v2.4.1 -> 241
+# 版本比较按 major.minor.patch 元组逐段数值比较（拼接整数会让 v2.6.10=2610 > v2.7.0=270 反转）
+# 输出：rc=0 表示 a > b；返回 0/1 供比较使用
+ver_gt(){ # ver_gt <a> <b>  → a 比 b 新时返回 0
+  python3 -c 'import sys,re
+def parts(v):
+    m = re.sub(r"^[vV]", "", (v or "0").strip()).split(".")
+    out = []
+    for i in range(3):
+        mm = re.match(r"\d+", m[i]) if i < len(m) else None
+        out.append(int(mm.group(0)) if mm else 0)
+    return out
+sys.exit(0 if parts(sys.argv[1]) > parts(sys.argv[2]) else 1)' "$1" "$2"
+}
 
 download_and_deploy(){
   local ver="$1" hash="$2" base="$3"
@@ -101,7 +113,7 @@ check_once(){
   log "本地 ${lver:-未知} · 远端 $rver（$rrel）"
   if [[ -z "$lver" ]]; then
     log "本地无版本信息，按需部署最新版"
-  elif (( $(ver_num "$rver") <= $(ver_num "$lver") )); then
+  elif ! ver_gt "$rver" "$lver"; then
     log "已是最新版本，无需更新"; return 0
   else
     log "🆕 发现新版本：$lver → $rver"

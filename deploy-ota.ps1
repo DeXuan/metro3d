@@ -12,7 +12,17 @@ param(
 )
 
 function Log($m){ Write-Host ("[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m) }
-function VerNum($v){ return [int](($v -replace '[^0-9]', '') + '0') }
+# 版本元组比较：返回 1(a>b)、0(相等)、-1(a<b)，避免把数字直接拼接后反转大小
+function VerCmp($a, $b){
+  $pa = @((($a -replace '^[vV]', '') -split '\.') | ForEach-Object { $m = [regex]::Match($_, '^\d+'); if ($m.Success) { [int]$m.Value } else { 0 } })
+  $pb = @((($b -replace '^[vV]', '') -split '\.') | ForEach-Object { $m = [regex]::Match($_, '^\d+'); if ($m.Success) { [int]$m.Value } else { 0 } })
+  for ($i = 0; $i -lt 3; $i++) {
+    $va = $(if ($i -lt $pa.Count) { $pa[$i] } else { 0 }); $vb = $(if ($i -lt $pb.Count) { $pb[$i] } else { 0 })
+    if ($va -gt $vb) { return 1 } elseif ($va -lt $vb) { return -1 }
+  }
+  return 0
+}
+function VerNewer($a, $b){ return (VerCmp $a $b) -gt 0 }
 
 function Get-LocalVersion {
   $vj = Join-Path $DeployDir "version.json"
@@ -65,7 +75,7 @@ function Check-Once {
   if (-not $mf.version -or -not $mf.hash -or -not $mf.pagesUrl) { Log "清单字段不完整，跳过"; return }
   $lver = Get-LocalVersion
   Log "本地 $(if($lver){$lver}else{'未知'}) · 远端 $($mf.version) ($($mf.released))"
-  if ($lver -and (VerNum $mf.version) -le (VerNum $lver)) { Log "已是最新版本，无需更新"; return }
+  if ($lver -and -not (VerNewer $mf.version $lver)) { Log "已是最新版本，无需更新"; return }
   Log "🆕 发现新版本: $(if($lver){$lver}else{'无'}) -> $($mf.version)"
   if ($Notify) {
     $env:NEW_VERSION = $mf.version; $env:RELEASED = $mf.released; $env:HASH = $mf.hash
