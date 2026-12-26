@@ -4,7 +4,7 @@
 
 ## [2.6.4] — 2026-12-25
 
-本轮为「六维度并行审计（相机/性能/UI/数据/PWA/无障碍）+ 逐条对抗复核 + UI 矩阵实测」后的深度修复版，共修复 41 项经确认的问题（另有 7 项疑似问题经独立复核判定为非缺陷）。
+本轮为「六维度并行审计（相机/性能/UI/数据/PWA/无障碍）+ 逐条对抗复核 + UI 矩阵实测 + 上线后独立复验」后的深度修复版，共修复 43 项经确认的问题（41 项来自审计，2 项为上线复验新增；另有 7 项疑似问题经独立复核判定为非缺陷）。
 
 ### 相机与场景交互（P1）
 
@@ -17,6 +17,7 @@
 - **版本号改为语义化元组比较**：JS 页面端、`deploy-ota.sh`、`deploy-ota.ps1` 原先都把数字直接拼接成整数，导致 `v2.6.10`(2610) > `v2.7.0`(270)，跨位后新版永远被判为旧版；现在统一按 `major.minor.patch` 逐段比较
 - **`?ota=` 清单地址增加白名单校验**：原先任意 URL 都会以 `<script src>` 注入页面（反射型脚本注入）；现在仅接受同源地址或白名单域名 `dexuan.github.io`（https），并清理注入标签、加超时保护
 - **Service Worker 不再把 OTA 清单钉死在旧版本**：`ota-manifest.js` / `version.json` 改为 network-first（`no-store`），所有缓存写入前先校验 `resp.ok`；`build.py` 构建时把 `sw.js` 的 `CACHE` 同步为 `metro3d-v<版本>`，确保发版即激活新 SW、清理旧缓存
+- **OTA 清单改用 fetch 读取，兼容生产站 CSP**：自建站 nginx 的 `script-src 'self' 'unsafe-inline' blob:` 会拦截跨域 `<script src="https://dexuan.github.io/...">`（清单永远加载不到，且每 30s 产生一次 CSP console.error）；现改为 `fetch` + 文本解析（`connect-src` 允许 https，GitHub Pages 带 `Access-Control-Allow-Origin: *`），同时兼容纯 JSON 与 `window.__OTA_MANIFEST = {...}` 两种清单格式
 
 ### 数据与校验门禁
 
@@ -31,6 +32,7 @@
 - **移动端对比面板不再压住顶部标题**：`#cmp-panel` 从 `top:56px` 移至 `156px`（原位置会遮住城市/线路下拉与搜索框）；星图模式下站点抽屉、浮钮与底部时间轴分层不再互压
 - **窄桌面（861~1000px）罗盘避让**：打开站点列表/对比/深度之最时罗盘移到控制面板下方，不再推进标题面板挡住「分享」按钮
 - **面板互斥补强**：打开分享面板时同时收起对比/图层/深度之最，关闭按钮不再被压住点不到；`#anno-card` 支持 `Esc` 关闭并归还焦点
+- **桥梁「全部大桥 · 全国总览」信息卡残留**：切到总览时清空选中并收起上一座桥的详情卡
 - **浅色主题细节**：换乘站图例 `.lg-ring` 描边改为深灰（原白描边在白底 1:1 隐形）、星图时间轴滑块 `accent-color` 改用 `var(--accent)`、线路色文字按背景亮度自动混色至对比度 ≥4.5:1（如浅底黄色线 1.37:1 修正）、信息卡与统计行同步
 
 ### 功能、性能与资源
@@ -60,7 +62,7 @@
 
 ### 发布与部署配置
 
-- **GitHub Pages 站点元数据**：`deploy-pages.yml` 在构建 Pages 产物时把 `canonical` / `og:url` / `og:image` / JSON-LD `url` 改写为 Pages 域名（原样保留自建站 `:9006` 指向），并把 `poster/og-cover.jpg` 一并发布使 og 图片可达
+- **GitHub Pages 站点元数据与 OTA 哈希**：`deploy-pages.yml` 在构建 Pages 产物时把 `canonical` / `og:url` / `og:image` / JSON-LD `url` 改写为 Pages 域名（原样保留自建站 `:9006` 指向），并把 `poster/og-cover.jpg` 一并发布使 og 图片可达；改写后重算 index.html 的 md5 回写 `version.json` / `ota-manifest.js`，否则 `deploy-ota` 从 Pages 下载产物做哈希校验会永远失败
 - **`release.yml`**：`workflow_dispatch` 增加必填 `tag` 输入并透传 `tag_name`，补齐 `check_html.py`、`check_errors.py` 门禁与 `timeout-minutes` / `concurrency`
 - **`deploy.bat` 与 `deploy.sh` 对齐**：Windows 部署脚本现在也同步 `manifest.json`/`sw.js`/`version.json`/`ota-manifest.js`/`icons/*.png` 并备份这些文件；`manifest.json` 补 `id`/`scope`/`lang`/`dir` 与图标 `purpose:"any"`
 

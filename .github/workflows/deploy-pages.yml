@@ -34,10 +34,10 @@ jobs:
           cp -r icons dist/icons
           mkdir -p dist/poster
           cp poster/og-cover.jpg dist/poster/og-cover.jpg
-      - name: 校正 Pages 站点的 canonical / og:url / og:image 为本站域名（避免指向自建站 :9006）
+      - name: 校正 Pages 站点的 canonical / og:url / og:image 并重算 OTA 哈希
         run: |
           python3 - <<'PY'
-          import io
+          import io, json, hashlib
           p = 'dist/index.html'
           h = io.open(p, encoding='utf-8').read()
           self_site = 'https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/'
@@ -45,7 +45,20 @@ jobs:
           h = h.replace(self_site, pages)
           io.open(p, 'w', encoding='utf-8', newline=chr(10)).write(h)
           assert pages in h and self_site not in h
-          print('[pages] canonical/og:url/og:image ->', pages)
+          # Pages 上的 HTML 被改写后 md5 与仓库 version.json 不同；必须重算，
+          # 否则 deploy-ota 从 Pages 下载 index.html 做哈希校验会永远失败。
+          raw = io.open(p, 'rb').read()
+          md5 = hashlib.md5(raw).hexdigest()
+          size_kb = len(raw) // 1024
+          mf = json.load(io.open('dist/version.json', encoding='utf-8'))
+          mf['hash'] = md5
+          mf['sizeKb'] = size_kb
+          io.open('dist/version.json', 'w', encoding='utf-8', newline=chr(10)).write(
+              json.dumps(mf, ensure_ascii=False, indent=2))
+          io.open('dist/ota-manifest.js', 'w', encoding='utf-8', newline=chr(10)).write(
+              '/* metro3d OTA 清单 —— 由 deploy-pages 生成（Pages 改写版哈希） */\n'
+              'window.__OTA_MANIFEST = ' + json.dumps(mf, ensure_ascii=False) + ';\n')
+          print('[pages] canonical -> %s ; md5 -> %s ; sizeKb -> %d' % (pages, md5, size_kb))
           PY
 
       - name: Upload artifact

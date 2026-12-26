@@ -347,7 +347,7 @@ io.open('index.html','w',encoding='utf-8').write(h[:i0] + 'const METRO_DATA = ' 
 | 文件 | 用途 |
 |---|---|
 | `version.json` | 供节点脚本/curl 使用的纯 JSON 清单（version / released / hash / pagesUrl） |
-| `ota-manifest.js` | 供浏览器端注入读取（`window.__OTA_MANIFEST`，免 CORS） |
+| `ota-manifest.js` | 供浏览器端读取（`window.__OTA_MANIFEST` 赋值格式；页面用 fetch 拉取并解析，兼容纯 JSON） |
 
 ### 节点端用法
 

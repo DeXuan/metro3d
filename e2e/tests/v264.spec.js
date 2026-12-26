@@ -230,12 +230,19 @@ test('E32 OTA 版本比较与清单白名单（v2.6.4）', async ({ page }) => {
     eq: window.__otaTest.cmp('v2.6.4', 'v2.6.4'),
     evil: window.__otaTest.resolveUrl('https://evil.example/x.js'),
     ok: window.__otaTest.resolveUrl('https://dexuan.github.io/metro3d/ota-manifest.js'),
+    // CSP 修复：清单改为 fetch 文本解析，两种格式都要能解析
+    json: window.__otaTest.parse('{"version":"v9.9.9","hash":"abc"}'),
+    js: window.__otaTest.parse('/* c */\nwindow.__OTA_MANIFEST = {"version":"v9.9.9"};\n'),
+    bad: window.__otaTest.parse('not a manifest at all'),
   }));
   expect(r.up, 'v2.7.0 应大于 v2.6.10').toBe(1);
   expect(r.up2, 'v2.6.10 应大于 v2.6.9').toBe(1);
   expect(r.eq).toBe(0);
   expect(r.evil, '非白名单外域清单应被拒绝').toBeNull();
   expect(r.ok, '官方 Pages 清单应被允许').not.toBeNull();
+  expect(r.json && r.json.version, '纯 JSON 清单应可解析').toBe('v9.9.9');
+  expect(r.js && r.js.version, 'window.__OTA_MANIFEST 赋值格式应可解析').toBe('v9.9.9');
+  expect(r.bad, '非清单文本应解析为 null').toBeNull();
 });
 
 test.describe('E33 英文模式', () => {

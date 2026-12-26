@@ -1946,6 +1946,8 @@ $('sel-line').addEventListener('change', e => {
   if (state.cityId === 'bridges' && v === '__all__'){
     state.__bridgeOverview = true;
     state.__initBridge = null;
+    state.selectedIdx = -1;
+    document.getElementById('info-card').classList.remove('show');  // 总览不再保留上一座桥的详情卡
   }
   state.focusLineId = v;
   state.selectedIdx = -1; profileUserHide = false;
@@ -5296,24 +5298,28 @@ function otaResolveUrl(raw){
     return null;
   } catch(e){ return null; }
 }
-function loadOtaManifest(url){
-  // 清单是纯 JS 赋值，用 script 标签加载；必须带时间戳绕过 SW/HTTP 缓存，且加载后移除标签
-  return new Promise((res, rej) => {
-    const prev = window.__OTA_MANIFEST;
-    const s = document.createElement('script');
-    const u = new URL(url, location.href);
-    u.searchParams.set('_t', String(Date.now()));
-    s.src = u.href;
-    const done = (err, m) => {
-      window.__OTA_MANIFEST = prev;
-      if (s.parentNode) s.parentNode.removeChild(s);
-      if (err) rej(new Error('manifest load fail')); else res(m || null);
-    };
-    const timer = setTimeout(() => done(new Error('timeout')), 15000);
-    s.onload = () => { clearTimeout(timer); done(null, window.__OTA_MANIFEST); };
-    s.onerror = () => { clearTimeout(timer); done(new Error('manifest load fail')); };
-    document.head.appendChild(s);
-  });
+// 清单解析：兼容纯 JSON（version.json）与 window.__OTA_MANIFEST = {...};（ota-manifest.js）
+function otaParseManifest(text){
+  const t = String(text || '').trim();
+  if (!t) return null;
+  try { return JSON.parse(t); } catch(e){ /* 继续按 JS 赋值解析 */ }
+  const m = t.match(/__OTA_MANIFEST\s*=\s*(\{[\s\S]*\})\s*;?\s*$/);
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch(e){ return null; }
+}
+async function loadOtaManifest(url){
+  // 用 fetch 而非 <script>：生产站 CSP 的 script-src 只允许 'self'，跨域 <script src> 会被
+  // 拦截并每 30s 报一次 console.error；connect-src 允许 https:，GitHub Pages 静态资源带
+  // Access-Control-Allow-Origin: *，fetch 可跨域直读。必须带时间戳绕过 SW/HTTP 缓存。
+  const u = new URL(url, location.href);
+  u.searchParams.set('_t', String(Date.now()));
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 15000);
+  try {
+    const resp = await fetch(u.href, { cache: 'no-store', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
+    if (!resp.ok) throw new Error('manifest http ' + resp.status);
+    return otaParseManifest(await resp.text());
+  } finally { clearTimeout(timer); }
 }
 async function otaCheckNow(){
   if (location.protocol === 'file:') return;
@@ -5345,7 +5351,7 @@ function showOtaBanner(m){
 }
 
 
-window.__otaTest = { cmp: otaVerCmp, resolveUrl: otaResolveUrl, checkNow: otaCheckNow };
+window.__otaTest = { cmp: otaVerCmp, resolveUrl: otaResolveUrl, parse: otaParseManifest, checkNow: otaCheckNow };
 setTimeout(otaCheckNow, 30000);
 setInterval(otaCheckNow, 3600000);
 
