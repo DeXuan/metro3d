@@ -43,8 +43,7 @@ jobs:
           self_site = 'https://xn--888-vw3e05fxyzc07e.cn:9006/web/metro3d/'
           pages = 'https://dexuan.github.io/metro3d/'
           h = h.replace(self_site, pages)
-          io.open(p, 'w', encoding='utf-8', newline='
-').write(h)
+          io.open(p, 'w', encoding='utf-8', newline=chr(10)).write(h)
           assert pages in h and self_site not in h
           print('[pages] canonical/og:url/og:image ->', pages)
           PY
